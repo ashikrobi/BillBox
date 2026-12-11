@@ -45,3 +45,7 @@ user data: the committed `.db` files are empty (schema only).
 ## Status
 
 Work in progress. The Windows version works; an Android build is planned.
+
+## License
+
+BillBox is licensed under the GNU General Public License v3.0. See the LICENSE file for details.
