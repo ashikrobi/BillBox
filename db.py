@@ -71,6 +71,7 @@ def _resolve_db_path() -> str:
     _DB_PATH = str(folder / "billbox.db")
     return _DB_PATH
 
+
 def _is_writable(folder: Path) -> bool:
     """Return True if the given folder is writable.
     Creates a .write_test file, writes to it, then deletes it.
@@ -86,36 +87,6 @@ def _is_writable(folder: Path) -> bool:
         return False
 
 
-    # When frozen (PyInstaller .exe): use the folder next to the .exe
-    if getattr(sys, "frozen", False):
-        folder = app_data_dir()
-        # Check if the folder is writable; if not, fall back to APPDATA\BillBox
-        if not os.access(folder, os.W_OK):
-            appdata = os.getenv("APPDATA")
-            if appdata:
-                folder = Path(appdata) / "BillBox"
-            else:
-                folder = Path.cwd()
-    else:
-        # Android / Flet: use FLET_APP_STORAGE_DATA if set
-        base = os.getenv("FLET_APP_STORAGE_DATA")
-        if base:
-            folder = Path(base)
-        else:
-            # Windows: use %APPDATA%\BillBox
-            if os.name == "nt":
-                appdata = os.getenv("APPDATA")
-                if appdata:
-                    folder = Path(appdata) / "BillBox"
-                else:
-                    folder = Path.cwd()
-            else:
-                # Linux/macOS fallback: ~/.local/share/BillBox
-                folder = Path.home() / ".local" / "share" / "BillBox"
-
-    folder.mkdir(parents=True, exist_ok=True)
-    _DB_PATH = str(folder / "billbox.db")
-    return _DB_PATH
 def get_db_path() -> str:
     """Return the resolved database file path (for display in settings)."""
     return _resolve_db_path()
