@@ -230,18 +230,18 @@ SPACING_24 = 24
 def page_subtitle(text: str, page: ft.Page) -> ft.Container:
     """Subtitle text under the app bar, aligned with the tile grid left edge.
 
-    A single ft.Text, size 18, weight W_600, color = text token, wrapped in an
-    ft.Container with padding top 16, bottom 12, and 24px left/right padding,
-    so its left edge lines up exactly with the tiles below it (same horizontal
-    content padding of 16px on every side).
+    A single ft.Text, size TextSize.BODY, weight W_400, muted colour,
+    with max_lines/ellipsis so it never breaks layout.
     """
     p = get_palette(is_dark_mode(page))
     return ft.Container(
         content=ft.Text(
             text,
-            size=18,
-            weight=ft.FontWeight.W_600,
-            color=p["text"],
+            size=TextSize.BODY,
+            weight=ft.FontWeight.W_400,
+            color=ft.Colors.with_opacity(0.6, ft.Colors.ON_SURFACE),
+            max_lines=2,
+            overflow=ft.TextOverflow.ELLIPSIS,
         ),
         padding=ft.Padding.symmetric(horizontal=24, vertical=12),
     )
