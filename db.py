@@ -44,6 +44,13 @@ def _resolve_db_path() -> str:
     # When frozen (PyInstaller .exe): use the folder next to the .exe
     if getattr(sys, "frozen", False):
         folder = app_data_dir()
+        # Check if the folder is writable; if not, fall back to APPDATA\BillBox
+        if not os.access(folder, os.W_OK):
+            appdata = os.getenv("APPDATA")
+            if appdata:
+                folder = Path(appdata) / "BillBox"
+            else:
+                folder = Path.cwd()
     else:
         # Android / Flet: use FLET_APP_STORAGE_DATA if set
         base = os.getenv("FLET_APP_STORAGE_DATA")
@@ -64,8 +71,6 @@ def _resolve_db_path() -> str:
     folder.mkdir(parents=True, exist_ok=True)
     _DB_PATH = str(folder / "billbox.db")
     return _DB_PATH
-
-
 def get_db_path() -> str:
     """Return the resolved database file path (for display in settings)."""
     return _resolve_db_path()
