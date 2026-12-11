@@ -242,8 +242,9 @@ def page_subtitle(text: str, page: ft.Page) -> ft.Container:
             color=ft.Colors.with_opacity(0.6, ft.Colors.ON_SURFACE),
             max_lines=2,
             overflow=ft.TextOverflow.ELLIPSIS,
+            text_align=ft.TextAlign.LEFT,
         ),
-        padding=ft.Padding.symmetric(horizontal=24, vertical=12),
+        padding=ft.Padding.only(left=0, top=12, right=24, bottom=12),
     )
 
 
