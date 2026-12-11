@@ -44,9 +44,14 @@ def build_content(page) -> ft.Column:
         make_bill_tile(p, more_soon_icon, "More soon", enabled=False),
     ]
 
+    # page_subtitle also pads 24 horizontally; the page container below already
+    # supplies that, so strip the duplicate and keep only its vertical padding.
+    heading = page_subtitle("Choose a bill type", page)
+    heading.padding = ft.Padding.symmetric(vertical=12)
+
     return ft.Column(
         controls=[
-            page_subtitle("Choose a bill type", page),
+            heading,
             ft.ResponsiveRow(
                 controls=[
                     ft.Container(col={"xs": 6, "sm": 4, "md": 3}, content=card)
@@ -67,13 +72,10 @@ def build_content(page) -> ft.Column:
 
 def build_view(page: ft.Page, route: str) -> ft.View:
     from components import app_bar
-    name = page.state.get("profile", "")
-    profile = get_profile_by_name(name) if name else None
-    owner = (profile or {}).get("owner_name", "") or name
     return ft.View(
         route=route,
         controls=[
-            app_bar(owner, page),
+            app_bar("Pay Bill", page),
             ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
         ],
     )

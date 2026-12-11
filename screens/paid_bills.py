@@ -471,13 +471,10 @@ def build_view(page: ft.Page, route: str) -> ft.View:
     host.content = build_content(page, refresh)
 
     from components import app_bar
-    name = page.state.get("profile", "")
-    profile = get_profile_by_name(name) if name else None
-    owner = (profile or {}).get("owner_name", "") or name
     return ft.View(
         route=route,
         controls=[
-            app_bar(owner, page,
+            app_bar("Paid Bills", page,
                 leading=ft.IconButton(
                     icon=ft.Icons.ARROW_BACK,
                     on_click=_go_back,

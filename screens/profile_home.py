@@ -4,8 +4,7 @@ import flet as ft
 from db import get_profile_by_name
 from theme import (
     build_text,
-    get_palette,
-    is_dark_mode,
+    get_colors,
 )
 from components import app_bar, page_header, dashed_tile, back_button
 
@@ -17,7 +16,7 @@ ROUTE = "/profile/home"
 
 
 def build_content(page) -> ft.Column:
-    p = get_palette(is_dark_mode(page))
+    p = get_colors(page)
     name = page.state.get("profile", "")
     profile = get_profile_by_name(name) if name else None
     owner = (profile or {}).get("owner_name", "") or name
@@ -47,6 +46,7 @@ def build_content(page) -> ft.Column:
             page_header(
                 title=f"Welcome, {owner}",
                 subtitle="What would you like to do?",
+                palette=p,
             ),
             tiles_row,
             back_button(
