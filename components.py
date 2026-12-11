@@ -15,12 +15,14 @@ def app_bar(
     page: ft.Page,
     leading: ft.Control | None = None,
     icon: ft.IconData | None = None,
+    actions: list[ft.Control] | None = None,
 ) -> ft.AppBar:
     """Top bar with title and surface background.
 
     Returns a ft.AppBar with consistent styling across all pages:
     - Logo mark on the left of the title
     - Title text (profile name or "BillBox")
+    - Optional trailing action controls
     """
     p = get_palette(is_dark_mode(page))
 
@@ -66,6 +68,7 @@ def app_bar(
         leading=leading,
         leading_width=64 if leading else 16,
         center_title=False,
+        actions=actions,
     )
 
 

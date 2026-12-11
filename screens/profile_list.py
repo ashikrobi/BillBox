@@ -316,7 +316,13 @@ def build_view(page: ft.Page, route: str) -> ft.View:
     return ft.View(
         route=route,
         controls=[
-            app_bar("BillBox", page),
+            app_bar("BillBox", page,
+                    actions=[ft.IconButton(
+                        icon=ft.Icons.CLOUD_UPLOAD_OUTLINED,
+                        tooltip="Backup and settings",
+                        on_click=lambda e: page.navigate("/settings"),
+                        icon_color=ft.Colors.TEAL,
+                    )]),
             ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
         ],
     )
