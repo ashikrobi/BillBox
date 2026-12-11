@@ -25,7 +25,7 @@ def _bill_type_icon(bill_type: str, palette: dict) -> ft.Icon:
         "electricity": ft.Icons.BOLT,
         "internet": ft.Icons.WIFI,
     }
-    return ft.Icon(icons.get(bill_type, ft.Icons.HELP_OUTLINE), size=20, color=palette["accent"])
+    return ft.Icon(icons.get(bill_type, ft.Icons.HELP_OUTLINE), size=20, color=palette["primary"])
 
 
 def _format_amount(amount: float) -> str:
@@ -81,7 +81,7 @@ def build_content(page, refresh=None) -> ft.Column:
         return ft.Column(
             controls=[
                 ft.Container(height=60),
-                ft.Icon(ft.Icons.RECEIPT_LONG, size=44, color=p["secondary_text"]),
+                ft.Icon(ft.Icons.RECEIPT_LONG, size=44, color=p["muted"]),
                 ft.Container(height=12),
                 build_text(p, "Nothing here!", is_primary=True, weight=ft.FontWeight.W_500, size=18),
             ],
@@ -141,16 +141,16 @@ def build_content(page, refresh=None) -> ft.Column:
         )
 
         trash_btn = ft.IconButton(
-            icon=ft.Icons.DELETE_OUTLINE,
-            icon_color="#E24B4A",
-            icon_size=18,
-            tooltip="Delete all bills for this date",
-            on_click=_delete_date,
-            style=ft.ButtonStyle(
-                bgcolor={ft.ControlState.HOVERED: "#E24B4A1A"},
-                shape=ft.RoundedRectangleBorder(radius=8),
-            ),
-        )
+                    icon=ft.Icons.DELETE_OUTLINE,
+                    icon_color=p["muted"],
+                    icon_size=18,
+                    tooltip="Delete all bills for this date",
+                    on_click=_delete_date,
+                    style=ft.ButtonStyle(
+                        bgcolor={ft.ControlState.HOVERED: p["surface"]},
+                        shape=ft.RoundedRectangleBorder(radius=8),
+                    ),
+                )
 
         row_content = ft.Row(
             controls=[left_col, trash_btn],
@@ -168,14 +168,14 @@ def build_content(page, refresh=None) -> ft.Column:
             enabled=True,
         )
         row_tile.padding = ft.Padding.symmetric(vertical=14, horizontal=16)
-        row_tile.border = ft.Border.all(1, p["card_border"])
+        row_tile.border = ft.Border.all(1, p["border"])
 
         rows.append(row_tile)
 
     # Scrollable list with visible scrollbar
     scrollbar_theme = ft.ScrollbarTheme(
         thumb_visibility=True,
-        thumb_color=p["accent"],
+        thumb_color=p["primary"],
         thickness=5,
         radius=8,
         track_visibility=False,
@@ -246,7 +246,7 @@ def _show_total_popup(page: ft.Page, palette: dict, date_key: str, bills_list: l
             controls=[total_text, total_amount_text],
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
         ),
-        border=ft.Border(top=ft.BorderSide(1, palette["card_border"])),
+        border=ft.Border(top=ft.BorderSide(1, palette["border"])),
     )
 
     # Scrollable list for bills
@@ -259,7 +259,7 @@ def _show_total_popup(page: ft.Page, palette: dict, date_key: str, bills_list: l
 
     popup_scrollbar_theme = ft.ScrollbarTheme(
         thumb_visibility=True,
-        thumb_color=palette["accent"],
+        thumb_color=palette["primary"],
         thickness=5,
         radius=8,
         track_visibility=False,
@@ -286,7 +286,7 @@ def _show_total_popup(page: ft.Page, palette: dict, date_key: str, bills_list: l
                 build_text(palette, date_key, is_primary=True, weight=ft.FontWeight.BOLD, size=20),
                 ft.IconButton(
                     icon=ft.Icons.CLOSE,
-                    icon_color=palette["secondary_text"],
+                    icon_color=palette["muted"],
                     tooltip="Close",
                     on_click=_close_popup,
                 ),
@@ -308,8 +308,8 @@ def _show_total_popup(page: ft.Page, palette: dict, date_key: str, bills_list: l
                         ft.Button(
                             "Close",
                             style=ft.ButtonStyle(
-                                bgcolor=palette["accent"],
-                                color=palette["card"],
+                                bgcolor=palette["primary"],
+                                color=palette["surface"],
                                 shape=ft.RoundedRectangleBorder(radius=8),
                             ),
                             on_click=_close_popup,
@@ -324,7 +324,7 @@ def _show_total_popup(page: ft.Page, palette: dict, date_key: str, bills_list: l
         ],
         actions_alignment=ft.MainAxisAlignment.END,
         actions_padding=ft.Padding.all(0),
-        bgcolor=palette["card"],
+        bgcolor=palette["surface"],
         shape=ft.RoundedRectangleBorder(radius=16),
     )
 
@@ -337,19 +337,19 @@ def _confirm_delete_date(page: ft.Page, palette: dict, profile_id: int, date_key
         width=40,
         height=40,
         border_radius=20,
-        bgcolor="#FFF0F0",
+        bgcolor=palette["surface"],
         alignment=ft.Alignment(0, 0),
-        content=ft.Icon(ft.Icons.DELETE_OUTLINE, color="#E24B4A", size=20),
+        content=ft.Icon(ft.Icons.DELETE_OUTLINE, color=palette["primary"], size=20),
     )
 
     warning_box = ft.Container(
         padding=16,
         border_radius=8,
-        bgcolor="#FFF0F0",
-        border=ft.Border.all(1, "#E24B4A"),
+        bgcolor=palette["surface"],
+        border=ft.Border.all(1, palette["primary"]),
         content=ft.Text(
             f"All bills paid on {date_key} will be deleted.",
-            color="#E24B4A",
+            color=palette["text"],
             size=14,
         ),
     )
@@ -374,8 +374,8 @@ def _confirm_delete_date(page: ft.Page, palette: dict, profile_id: int, date_key
     yes_btn = ft.Button(
         "Yes, delete",
         style=ft.ButtonStyle(
-            bgcolor="#E24B4A",
-            color="#FFFFFF",
+            bgcolor=palette["primary"],
+            color=palette["on_primary"],
             shape=ft.RoundedRectangleBorder(radius=8),
         ),
         on_click=_confirm,
@@ -386,7 +386,7 @@ def _confirm_delete_date(page: ft.Page, palette: dict, profile_id: int, date_key
         "Keep bills",
         style=ft.ButtonStyle(
             color=palette["text"],
-            side=ft.BorderSide(1, palette["card_border"]),
+            side=ft.BorderSide(1, palette["border"]),
             shape=ft.RoundedRectangleBorder(radius=8),
         ),
         on_click=_cancel,
@@ -440,7 +440,7 @@ def _confirm_delete_date(page: ft.Page, palette: dict, profile_id: int, date_key
         ),
         actions=[],
         shape=ft.RoundedRectangleBorder(radius=16),
-        bgcolor=palette["card"],
+        bgcolor=palette["surface"],
     )
 
     page.show_dialog(dialog)
@@ -471,10 +471,13 @@ def build_view(page: ft.Page, route: str) -> ft.View:
     host.content = build_content(page, refresh)
 
     from components import app_bar
+    name = page.state.get("profile", "")
+    profile = get_profile_by_name(name) if name else None
+    owner = (profile or {}).get("owner_name", "") or name
     return ft.View(
         route=route,
         controls=[
-            app_bar("Paid Bills", page,
+            app_bar(owner, page,
                 leading=ft.IconButton(
                     icon=ft.Icons.ARROW_BACK,
                     on_click=_go_back,

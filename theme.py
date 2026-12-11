@@ -1,17 +1,15 @@
 """Central theme definitions.
 
-Two fixed color palettes (LIGHT / DARK) are defined here and exposed through
+Two fixed Teal palettes (LIGHT / DARK) are defined here and exposed through
 a small set of helpers, so no screen hardcodes hex colors. Screens resolve colors
-via :func:`get_palette` and build controls with the ``build_*`` helpers.
+via :func:`get_colors` and build controls with the ``build_*`` helpers.
 
-The palettes use explicit hex colors passed to Flet controls, so the look stays
-identical regardless of the OS ``theme_mode`` (which is only used for the light/
-dark toggle button).
+The app follows the phone's system theme: ``page.theme_mode`` is SYSTEM and
+the palette is chosen by :func:`get_colors` based on
+``page.platform_brightness``.
 
-New token names (bg, surface, primary, on_primary, primary_tint, border,
-text, text_secondary, danger, danger_tint) are provided alongside the legacy
-keys (background, card, accent, dashed_border, card_border, secondary_text)
-for backward compatibility.
+Token names: bg, surface, border, text, muted, primary, soft, on_primary,
+danger, danger_soft.
 """
 
 import flet as ft
@@ -20,47 +18,44 @@ import flet as ft
 # Palettes
 # ---------------------------------------------------------------------------
 
-# name, background, card, text, secondary_text, accent, dashed_border, card_border
 LIGHT = {
-    "background": "#F5F6FB",
-    "card": "#FFFFFF",
-    "text": "#1D1F2B",
-    "secondary_text": "#6B6F80",
-    "accent": "#534AB7",
-    "dashed_border": "#C9CBE0",
-    "card_border": "#C9CBE0",
-    # New token names (used by the redesigned UI)
-    "bg": "#F7F6FB",
+    "bg": "#F2F8F7",
     "surface": "#FFFFFF",
-    "primary": "#5B4BC4",
+    "border": "#CFE3E0",
+    "text": "#12201F",
+    "muted": "#5B7370",
+    "primary": "#0F766E",
+    "soft": "#DDF1EE",
     "on_primary": "#FFFFFF",
-    "primary_tint": "#EEEBFA",
-    "border": "#DAD6EC",
-    "text_secondary": "#6B687A",
-    "danger": "#D93F3F",
-    "danger_tint": "#FCE8E8",
+    "danger": "#DC2626",
+    "danger_soft": "#FDE8E8",
 }
 
 DARK = {
-    "background": "#12171C",
-    "card": "#1A222A",
-    "text": "#E8EEF3",
-    "secondary_text": "#8B98A5",
-    "accent": "#5DCAA5",
-    "dashed_border": "#33414D",
-    "card_border": "#26313B",
-    # New token names (used by the redesigned UI)
-    "bg": "#0E2527",
-    "surface": "#143335",
-    "primary": "#1FB5A3",
-    "on_primary": "#06201F",
-    "primary_tint": "#1E4A4C",
-    "border": "#24494B",
-    "text": "#E3F4F1",
-    "text_secondary": "#8FB3B0",
-    "danger": "#F59A9A",
-    "danger_tint": "#4A2326",
+    "bg": "#0D1514",
+    "surface": "#152120",
+    "border": "#25403D",
+    "text": "#E8F4F2",
+    "muted": "#8FB0AB",
+    "primary": "#2DD4BF",
+    "soft": "#17332F",
+    "on_primary": "#04201C",
+    "danger": "#F87171",
+    "danger_soft": "#3A1D22",
 }
+
+
+def get_colors(page: ft.Page) -> dict:
+    """Return the active Teal palette (LIGHT or DARK) for *page*.
+
+    - If ``page.theme_mode`` is ``ft.ThemeMode.LIGHT`` or ``ft.ThemeMode.DARK``: use that.
+    - If ``page.theme_mode`` is ``ft.ThemeMode.SYSTEM``: follow ``page.platform_brightness``.
+    """
+    if page.theme_mode == ft.ThemeMode.LIGHT:
+        return LIGHT
+    if page.theme_mode == ft.ThemeMode.DARK:
+        return DARK
+    return LIGHT if page.platform_brightness == ft.Brightness.LIGHT else DARK
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -87,15 +82,15 @@ def get_palette(is_dark: bool) -> dict:
 
 
 def is_dark_mode(page: ft.Page) -> bool:
-    """Whether the app is currently in dark mode."""
-    return page.theme_mode == ft.ThemeMode.DARK
+    """Whether the app is currently in dark mode (including SYSTEM with dark platform)."""
+    return get_colors(page) is DARK
 
 
 def build_text(palette: dict, text: str, *, is_primary: bool = True,
                weight=ft.FontWeight.NORMAL, size: int = 16,
                overflow=None, max_lines=None) -> ft.Text:
     """A ``Text`` control coloured from the palette."""
-    color = _color(palette["text"]) if is_primary else _color(palette["secondary_text"])
+    color = _color(palette["text"]) if is_primary else _color(palette["muted"])
     return ft.Text(text, color=color, weight=weight, size=size,
                    overflow=overflow, max_lines=max_lines)
 
@@ -111,11 +106,11 @@ def build_card(palette: dict, *, padding: int = 24, radius: int = CARD_RADIUS,
         inner.append(content)
     return ft.Card(
         shape=ft.RoundedRectangleBorder(radius=radius),
-        bgcolor=_color(palette["card"]),
-        shadow_color=_color(palette["card_border"]),
+        bgcolor=_color(palette["surface"]),
+        shadow_color=_color(palette["border"]),
         content=ft.Container(
             padding=padding,
-            border=ft.Border.all(1.5, _color(palette["card_border"])),
+            border=ft.Border.all(1.5, _color(palette["border"])),
             content=ft.Column(
                 controls=inner,
                 spacing=12,
@@ -128,15 +123,15 @@ def build_card(palette: dict, *, padding: int = 24, radius: int = CARD_RADIUS,
 
 def build_accent_button(text: str, *, palette: dict, expand: bool = False,
                         on_click=None) -> ft.Button:
-    """A filled button using the palette accent colour."""
-    accent = _color(palette["accent"])
+    """A filled button using the palette primary colour."""
+    primary = _color(palette["primary"])
     return ft.Button(
         text,
-        bgcolor=accent,
-        color=_color(palette["card"]),
+        bgcolor=primary,
+        color=_color(palette["on_primary"]),
         style=ft.ButtonStyle(
-            bgcolor=accent,
-            color=_color(palette["card"]),
+            bgcolor=primary,
+            color=_color(palette["on_primary"]),
             shape=ft.RoundedRectangleBorder(radius=12),
         ),
         expand=expand,
@@ -145,8 +140,8 @@ def build_accent_button(text: str, *, palette: dict, expand: bool = False,
 
 
 def build_dashed_border(palette: dict, thickness: int = 1) -> ft.Border:
-    """A thin dashed border coloured from the palette's dashed-border colour."""
-    return ft.Border.all(thickness, _color(palette["dashed_border"]))
+    """A thin dashed border coloured from the palette's border colour."""
+    return ft.Border.all(thickness, _color(palette["border"]))
 
 
 def make_tile_container(palette: dict,
@@ -157,12 +152,12 @@ def make_tile_container(palette: dict,
     """Create a container with the shared dashed-border tile styling and hover effects.
 
     Resting: dashed border, card background.
-    Hover: solid accent border, light accent tint background.
+    Hover: solid primary border, light primary tint background.
     Press: slight scale down (if enabled).
     """
-    accent = _color(palette["accent"])
-    surface = _color(palette["card"])
-    muted_border = _color(palette["dashed_border"])
+    accent = _color(palette["primary"])
+    surface = _color(palette["surface"])
+    muted_border = _color(palette["border"])
     hover_tint = accent + "1A"
 
     tile = ft.Container(
@@ -206,24 +201,10 @@ def make_tile_container(palette: dict,
     return tile
 
 
-def theme_toggle_switch(page: ft.Page, on_change) -> ft.Switch:
-    """A switch in the app bar used to toggle light/dark mode.
-
-    ``on_change`` is expected to be ``page.on_theme_change`` (set in main.py).
-    """
-    return ft.Switch(
-        key="theme-toggle",
-        value=is_dark_mode(page),
-        label="Dark Theme",
-        thumb_icon=ft.Icons.DARK_MODE,
-        on_change=on_change,
-    )
-
-
-def build_appbar(page: ft.Page, title: str, on_theme_change) -> ft.AppBar:
-    """A shared app bar with a title and a theme-toggle switch."""
+def build_appbar(page: ft.Page, title: str) -> ft.AppBar:
+    """A shared app bar with a title."""
     return ft.AppBar(
-        title=build_text(get_palette(is_dark_mode(page)), title,
+        title=build_text(get_colors(page), title,
                          is_primary=True, weight=ft.FontWeight.BOLD, size=20),
         center_title=True,
         actions=[
@@ -232,7 +213,6 @@ def build_appbar(page: ft.Page, title: str, on_theme_change) -> ft.AppBar:
                 tooltip="Settings",
                 on_click=lambda _: page.run_task(page.push_route, "/settings"),
             ),
-            theme_toggle_switch(page, on_theme_change),
         ],
     )
 
@@ -256,17 +236,17 @@ def make_bill_tile(palette: dict,
     """Reusable bill-type tile with hover/press feedback.
 
     Resting: dashed border, transparent background, muted icon/label.
-    Hover: solid accent border, light accent tint, accent-colored icon/label.
+    Hover: solid primary border, light primary tint, primary-colored icon/label.
     Press: ink ripple + slight scale down.
 
     If enabled=False (e.g. "More soon"), the tile is non-interactive:
     no hover, no click, no ripple, muted appearance.
     """
-    accent = _color(palette["accent"])
-    surface = _color(palette["card"])
-    muted_border = _color(palette["dashed_border"])
+    accent = _color(palette["primary"])
+    surface = _color(palette["surface"])
+    muted_border = _color(palette["border"])
     text_color = _color(palette["text"])
-    muted_icon = _color(palette["secondary_text"])
+    muted_icon = _color(palette["muted"])
     hover_tint = accent + "1A"
 
     ICON_SIZE = 34

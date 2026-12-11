@@ -27,23 +27,22 @@ from components import app_bar, page_subtitle, back_button
 
 PAY_BILL_ROUTE = "/pay-bill"
 TILE_WIDTH = 170
-ERROR_RED = "#E24B4A"
 
 BILL_CONFIG = {
     "gas": {
         "title": "Gas Bill",
         "icon": ft.Icons.LOCAL_FIRE_DEPARTMENT,
-        "color": "#FF9800",
+        "color": "primary",  # resolved later via theme.get_colors(page)
     },
     "electricity": {
         "title": "Electricity Bill",
         "icon": ft.Icons.BOLT,
-        "color": "#FFC107",
+        "color": "primary",  # resolved later via theme.get_colors(page)
     },
     "internet": {
         "title": "Internet Bill",
         "icon": ft.Icons.WIFI,
-        "color": "#2196F3",
+        "color": "primary",  # resolved later via theme.get_colors(page)
     },
 }
 
@@ -105,19 +104,19 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
             input_filter=ft.InputFilter(regex_string=r"^\d*\.?\d{0,2}$", allow=True),
             dense=True,
             error="Enter an amount" if has_error else None,
-            border_color=ERROR_RED if has_error else p["card_border"],
+            border_color=p["primary"] if has_error else p["border"],
         )
         def _on_amount_change(e):
             acc["amount_str"] = (e.control.value or "").strip()
             acc["error"] = False
             e.control.error = None
-            e.control.border_color = p["card_border"]
+            e.control.border_color = p["border"]
             e.control.update()
         amount_field.on_change = _on_amount_change
         def _show_amount_error():
             acc["error"] = True
             amount_field.error = "Enter an amount"
-            amount_field.border_color = ERROR_RED
+            amount_field.border_color = p["primary"]
             amount_field.update()
         def _on_add(_):
             amount_str = (acc.get("amount_str") or "").strip()
@@ -156,9 +155,9 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
         return ft.Container(
             width=TILE_WIDTH,
             padding=ft.Padding.symmetric(vertical=8, horizontal=8),
-            border=ft.Border.all(1, p["card_border"]),
+            border=ft.Border.all(1, p["border"]),
             border_radius=12,
-            bgcolor=p["card"],
+            bgcolor=p["surface"],
             content=ft.Column(
                 spacing=4,
                 controls=[
@@ -167,8 +166,8 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
                         controls=[
                             ft.CircleAvatar(
-                                content=ft.Icon(config["icon"], color=p["card"], size=14),
-                                bgcolor=p["accent"],
+                                content=ft.Icon(config["icon"], color=p["surface"], size=14),
+                                bgcolor=p[config["color"]],
                                 radius=14,
                             ),
                             ft.Column(
@@ -188,13 +187,13 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
                             amount_field,
                             ft.IconButton(
                                 icon=ft.Icons.ADD,
-                                icon_color=p["accent"],
+                                icon_color=p["primary"],
                                 tooltip="Add bill",
                                 on_click=_on_add,
                             ),
                             ft.IconButton(
                                 icon=ft.Icons.CLOSE,
-                                icon_color=ERROR_RED,
+                                icon_color=p["primary"],
                                 tooltip="Remove selection",
                                 on_click=_on_remove,
                             ),
@@ -259,8 +258,8 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
             return ft.Container(
                 padding=ft.Padding.symmetric(vertical=10, horizontal=12),
                 border_radius=12,
-                bgcolor=(p["accent"] + "1A") if is_sel else None,
-                border=ft.Border.all(1.5, p["accent"]) if is_sel else None,
+                bgcolor=(p["primary"] + "1A") if is_sel else None,
+                border=ft.Border.all(1.5, p["primary"]) if is_sel else None,
                 ink=True,
                 on_click=_toggle,
                 content=ft.Row(
@@ -268,8 +267,8 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.CircleAvatar(
-                            content=ft.Text(_initials(acc["name"]), color=p["card"], weight=ft.FontWeight.BOLD, size=13),
-                            bgcolor=p["accent"] if is_sel else p["secondary_text"],
+                            content=ft.Text(_initials(acc["name"]), color=p["surface"], weight=ft.FontWeight.BOLD, size=13),
+                            bgcolor=p["primary"] if is_sel else p["muted"],
                             radius=18,
                         ),
                         ft.Column(
@@ -286,14 +285,14 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
                             controls=[
                                 ft.IconButton(
                                     icon=ft.Icons.EDIT_OUTLINED,
-                                    icon_color=p["accent"],
+                                    icon_color=p["primary"],
                                     icon_size=20,
                                     tooltip="Edit account",
                                     on_click=lambda _: _ask_edit(acc),
                                 ),
                                 ft.IconButton(
                                     icon=ft.Icons.DELETE_OUTLINE,
-                                    icon_color=ERROR_RED,
+                                    icon_color=p["primary"],
                                     icon_size=20,
                                     tooltip="Delete account",
                                     on_click=lambda _: _ask_delete(acc),
@@ -311,7 +310,7 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
                     spacing=0,
                     controls=[
                         ft.Container(height=40),
-                        ft.Icon(ft.Icons.ACCOUNT_CIRCLE_OUTLINED, size=44, color=p["secondary_text"]),
+                        ft.Icon(ft.Icons.ACCOUNT_CIRCLE_OUTLINED, size=44, color=p["muted"]),
                         ft.Container(height=12),
                         build_text(p, "No saved accounts yet", is_primary=True, weight=ft.FontWeight.W_500, size=16),
                         ft.Container(height=8),
@@ -349,7 +348,7 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
                             build_text(p, "Select account", is_primary=True, weight=ft.FontWeight.BOLD, size=20),
                             ft.IconButton(
                                 icon=ft.Icons.CLOSE,
-                                icon_color=p["secondary_text"],
+                                icon_color=p["muted"],
                                 tooltip="Close",
                                 on_click=lambda _: page.pop_dialog(),
                             ),
@@ -367,9 +366,9 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
                             on_change=_on_search,
                             border_radius=12,
                             filled=True,
-                            bgcolor=p["card"],
-                            border_color=p["card_border"],
-                            focused_border_color=p["accent"],
+                            bgcolor=p["surface"],
+                            border_color=p["border"],
+                            focused_border_color=p["primary"],
                             dense=True,
                         ),
                     )
@@ -380,7 +379,7 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
             max_height = min(int(window_height * 0.55), 350)
             scrollbar_theme = ft.ScrollbarTheme(
                 thumb_visibility=True,
-                thumb_color=p["accent"],
+                thumb_color=p["primary"],
                 thickness=4,
                 radius=8,
                 track_visibility=False,
@@ -400,14 +399,14 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
                     content=ft.Container(
                         padding=ft.Padding.symmetric(vertical=12, horizontal=12),
                         border_radius=12,
-                        border=ft.Border.all(1, p["card_border"]),
+                        border=ft.Border.all(1, p["border"]),
                         ink=True,
                         on_click=lambda _: _switch_to_add_dialog(),
                         content=ft.Row(
                             alignment=ft.MainAxisAlignment.CENTER,
                             spacing=6,
                             controls=[
-                                ft.Icon(ft.Icons.ADD, size=18, color=p["secondary_text"]),
+                                ft.Icon(ft.Icons.ADD, size=18, color=p["muted"]),
                                 build_text(p, "Add new account"),
                             ],
                         ),
@@ -430,7 +429,7 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
                     padding=ft.Padding.only(bottom=20),
                     content=_build_dialog_content(),
                 ),
-                bgcolor=p["card"],
+                bgcolor=p["surface"],
                 shape=ft.RoundedRectangleBorder(radius=20),
                 modal=True,
             )
@@ -516,7 +515,7 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
         page.show_dialog(
             ft.AlertDialog(
                 modal=True,
-                bgcolor=p["card"],
+                bgcolor=p["surface"],
                 shape=ft.RoundedRectangleBorder(radius=20),
                 content=ft.Container(
                     width=300,
@@ -529,14 +528,14 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
                                 width=52,
                                 height=52,
                                 border_radius=26,
-                                bgcolor=ERROR_RED + "1A",
+                                bgcolor=p["primary"] + "1A",
                                 alignment=ft.Alignment.CENTER,
-                                content=ft.Icon(ft.Icons.DELETE_OUTLINE, color=ERROR_RED, size=26),
+                                content=ft.Icon(ft.Icons.DELETE_OUTLINE, color=p["primary"], size=26),
                             ),
                             build_text(p, "Delete this account?", is_primary=True, weight=ft.FontWeight.BOLD, size=18),
                             build_text(p, f"{acc['name']} ({acc['account_number']})", is_primary=False, size=14),
                             build_text(p, "Bills you already paid are kept.", is_primary=False, size=12),
-                            ft.Button("Yes, delete", bgcolor=ERROR_RED, color="#FFFFFF", on_click=_yes),
+                            ft.Button("Yes, delete", bgcolor=p["primary"], color=p["on_primary"], on_click=_yes),
                             ft.OutlinedButton("Keep account", on_click=_keep),
                         ],
                     ),

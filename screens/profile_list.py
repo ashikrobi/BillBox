@@ -50,8 +50,8 @@ def build_content(page) -> ft.Column:
         # Owner row with person icon
         owner_row = ft.Row(
             controls=[
-                ft.Icon(ft.Icons.PERSON_OUTLINE_ROUNDED, size=14, color=p["text_secondary"]),
-                ft.Text(f"Owner: {owner}", size=13, color=p["text_secondary"]),
+                ft.Icon(ft.Icons.PERSON_OUTLINE_ROUNDED, size=14, color=p["muted"]),
+                ft.Text(f"Owner: {owner}", size=13, color=p["muted"]),
             ],
             spacing=2,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -71,7 +71,7 @@ def build_content(page) -> ft.Column:
             icon_size=18,
             on_click=lambda e, prof=pr: _edit_dialog(prof),
             style=ft.ButtonStyle(
-                bgcolor=p["primary_tint"],
+                bgcolor=p["soft"],
                 color=p["primary"],
                 shape=ft.CircleBorder(),
             ),
@@ -85,7 +85,7 @@ def build_content(page) -> ft.Column:
             icon_size=18,
             on_click=lambda e, prof=pr: _delete_dialog(prof),
             style=ft.ButtonStyle(
-                bgcolor=p["danger_tint"],
+                bgcolor=p["danger_soft"],
                 color=p["danger"],
                 shape=ft.CircleBorder(),
             ),
@@ -178,20 +178,20 @@ def build_content(page) -> ft.Column:
             width=40,
             height=40,
             border_radius=20,
-            bgcolor="#FFF0F0",
+            bgcolor=p["surface"],
             alignment=ft.Alignment(0, 0),
-            content=ft.Icon(ft.Icons.DELETE_OUTLINE, color="#E24B4A", size=20),
+            content=ft.Icon(ft.Icons.DELETE_OUTLINE, color=p["primary"], size=20),
         )
 
         # Warning box with light red background, thin red border, rounded corners
         warning_box = ft.Container(
             padding=16,
             border_radius=8,
-            bgcolor="#FFF0F0",
-            border=ft.Border.all(1, "#E24B4A"),
+            bgcolor=p["surface"],
+            border=ft.Border.all(1, p["primary"]),
             content=ft.Text(
                 "Everything in this profile will be deleted.",
-                color="#E24B4A",
+                color=p["text"],
                 size=14,
             ),
         )
@@ -216,8 +216,8 @@ def build_content(page) -> ft.Column:
         yes_btn = ft.Button(
             "Yes, delete",
             style=ft.ButtonStyle(
-                bgcolor="#E24B4A",
-                color="#FFFFFF",
+                bgcolor=p["primary"],
+                color=p["on_primary"],
                 shape=ft.RoundedRectangleBorder(radius=8),
             ),
             on_click=_confirm,
@@ -229,7 +229,7 @@ def build_content(page) -> ft.Column:
             "Keep profile",
             style=ft.ButtonStyle(
                 color=p["text"],
-                side=ft.BorderSide(1, p["card_border"]),
+                side=ft.BorderSide(1, p["border"]),
                 shape=ft.RoundedRectangleBorder(radius=8),
             ),
             on_click=_cancel,
@@ -283,7 +283,7 @@ def build_content(page) -> ft.Column:
             ),
             actions=[],
             shape=ft.RoundedRectangleBorder(radius=16),
-            bgcolor=p["card"],
+            bgcolor=p["surface"],
         )
         page.show_dialog(dialog)
 

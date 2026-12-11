@@ -1,8 +1,8 @@
 """Reusable UI helpers for the BillBox redesign.
 
 Uses the token definitions from ``theme.py`` (bg, surface, primary, on_primary,
-primary_tint, border, text, text_secondary, danger, danger_tint) so that all
-colours come from the design tokens.
+soft, border, text, muted, danger, danger_soft) so that all colours come from
+the design tokens.
 """
 
 import flet as ft
@@ -14,50 +14,57 @@ def app_bar(title: str, page: ft.Page, leading: ft.Control | None = None) -> ft.
     """Top bar with title and surface background.
 
     Returns a ft.AppBar with consistent styling across all pages:
-    - Purple/teal background from design tokens
-    - Receipt icon on the left (or custom leading widget)
-    - Title text with proper size/weight
-    - Dark theme toggle in actions
+    - Logo mark on the left of the title
+    - Title text (profile name or "BillBox")
     """
     p = get_palette(is_dark_mode(page))
 
-    appbar_leading = None
-    if leading is not None:
-        appbar_leading = ft.Container(
-            width=44,
-            height=44,
-            padding=ft.Padding(left=8, right=4),
-            content=leading,
-        )
+    # Logo mark: exactly 36x36 rounded square with receipt icon
+    logo_container = ft.Container(
+        width=36,
+        height=36,
+        bgcolor=p["primary"],
+        border_radius=10,
+        alignment=ft.Alignment(0, 0),
+        expand=False,
+        content=ft.Icon(ft.Icons.RECEIPT_LONG, color=p["on_primary"], size=20),
+    )
+
+    # Title row with 12px spacing between logo and text
+    title_row = ft.Row(
+        controls=[
+            logo_container,
+            ft.Text(
+                title,
+                size=16,
+                weight=ft.FontWeight.W_600,
+                color=p["text"],
+                max_lines=1,
+                overflow=ft.TextOverflow.ELLIPSIS,
+            ),
+        ],
+        spacing=12,
+        alignment=ft.MainAxisAlignment.START,
+        expand=True,
+    )
 
     return ft.AppBar(
-        title=ft.Text(
-            title,
-            size=16,
-            weight=ft.FontWeight.W_600,
-            color=p["text"],
-        ),
+        title=title_row,
         bgcolor=p["surface"],
-        leading=appbar_leading,
-        actions=[
-            ft.Switch(
-                label="Dark Theme",
-                thumb_icon=ft.Icons.DARK_MODE,
-                on_change=page.on_theme_change,
-            )
-        ],
+        leading=leading,
+        leading_width=64 if leading else 16, # Add small gutter if no leading
+        center_title=False,
     )
 
 
 def page_header(title: str, subtitle: str, chip_text: str | None = None, palette: dict | None = None) -> ft.Column:
     """Page header with title, optional chip, and subtitle.
 
-    - Title: size 26, weight W_700, colour from the ``text`` token.
-    - Subtitle: size 13, colour from the ``text_secondary`` token, placed
-      2 px below the title.
+    - Title: size 26, weight W_700, colour from the ``text`` token.
+    - Subtitle: size 13, colour from the ``muted`` token, placed 2 px below the title.
     - Optional chip aligned to the right of the title row:
-      ``primary_tint`` background, ``primary`` text, size 12, weight W_600,
-      border radius 20, padding 10 horizontal / 4 vertical.
+      ``soft`` background, ``primary`` text, size 12, weight W_600,
+      border radius 20, padding 10 horizontal / 4 vertical.
     """
     if palette is None:
         # we need a page to determine dark mode; callers should pass palette.
@@ -74,7 +81,7 @@ def page_header(title: str, subtitle: str, chip_text: str | None = None, palette
     subtitle_text = ft.Text(
         subtitle,
         size=13,
-        color=p["text_secondary"],
+        color=p["muted"],
     )
     chip = None
     if chip_text is not None:
@@ -85,7 +92,7 @@ def page_header(title: str, subtitle: str, chip_text: str | None = None, palette
                 weight=ft.FontWeight.W_600,
                 color=p["primary"],
             ),
-            bgcolor=p["primary_tint"],
+            bgcolor=p["soft"],
             border_radius=20,
             padding=ft.Padding(10, 4, 10, 4),
         )
@@ -99,7 +106,7 @@ def page_header(title: str, subtitle: str, chip_text: str | None = None, palette
     )
     header_column = ft.Column(
         controls=[title_row, subtitle_text],
-        spacing=2,  # 2 px gap
+        spacing=2,  # 2 px gap
     )
     return header_column
 
@@ -108,8 +115,8 @@ def avatar(letter: str, palette: dict | None = None) -> ft.Container:
     """Circular avatar with the first letter.
 
     - 44 × 44 px.
-    - ``primary_tint`` background.
-    - Upper‑case first letter, centred, ``primary`` colour, size 18,
+    - ``soft`` background.
+    - Upper-case first letter, centred, ``primary`` colour, size 18,
       weight W_700.
 
     If a palette dict is provided it takes precedence; otherwise a light palette
@@ -123,7 +130,7 @@ def avatar(letter: str, palette: dict | None = None) -> ft.Container:
         width=44,
         height=44,
         border_radius=22,  # circle
-        bgcolor=p["primary_tint"],
+        bgcolor=p["soft"],
         content=ft.Text(
             letter.upper(),
             size=18,
@@ -137,9 +144,9 @@ def avatar(letter: str, palette: dict | None = None) -> ft.Container:
 def primary_button(text: str, icon: ft.IconData, on_click: Callable[..., None] | None = None, palette: dict | None = None) -> ft.Button:
     """Primary action button.
 
-    - Full width, height 52 px, border radius 14.
+    - Full width, height 52 px, border radius 14.
     - ``primary`` background, ``on_primary`` text colour.
-    - Text weight W_600, size 15.
+    - Text weight W_600, size 15.
     - Icon placed before the text.
     - Hover: slightly darker primary and a soft shadow that appears/grows.
     """
@@ -212,7 +219,7 @@ def page_subtitle(text: str, page: ft.Page) -> ft.Container:
     """Subtitle text under the app bar, aligned with the tile grid left edge.
 
     A single ft.Text, size 18, weight W_600, color = text token, wrapped in an
-    ft.Container with padding top 16, bottom 12, and NO extra left/right padding,
+    ft.Container with padding top 16, bottom 12, and 24px left/right padding,
     so its left edge lines up exactly with the tiles below it (same horizontal
     content padding of 16px on every side).
     """
@@ -224,7 +231,7 @@ def page_subtitle(text: str, page: ft.Page) -> ft.Container:
             weight=ft.FontWeight.W_600,
             color=p["text"],
         ),
-        padding=ft.Padding(top=16, bottom=12),
+        padding=ft.Padding.symmetric(horizontal=24, vertical=12),
     )
 
 
@@ -241,7 +248,7 @@ def back_button(on_click: Callable[..., None], page: ft.Page) -> ft.Row:
     ft.CrossAxisAlignment.CENTER, spacing=8, tight=True), with no extra
     top/bottom padding.
 
-    Style: tonal, background primary_tint token, icon and text in primary
+    Style: tonal, background soft token, icon and text in primary
     token color, no border, radius 14, icon ARROW_BACK_ROUNDED size 18,
     text "Back" size 14 weight W_600, hover slightly stronger tint.
 
@@ -269,7 +276,7 @@ def back_button(on_click: Callable[..., None], page: ft.Page) -> ft.Row:
         width=112,
         height=40,
         border_radius=14,
-        bgcolor=p["primary_tint"],
+        bgcolor=p["soft"],
         on_click=on_click,
         ink=True,
     )

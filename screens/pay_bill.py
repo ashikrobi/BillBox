@@ -8,6 +8,8 @@ from theme import (
     make_bill_tile,
 )
 
+from db import get_profile_by_name
+
 from components import app_bar, page_header, page_subtitle, back_button
 
 PROFILE_HOME_ROUTE = "/profile/home"
@@ -65,10 +67,13 @@ def build_content(page) -> ft.Column:
 
 def build_view(page: ft.Page, route: str) -> ft.View:
     from components import app_bar
+    name = page.state.get("profile", "")
+    profile = get_profile_by_name(name) if name else None
+    owner = (profile or {}).get("owner_name", "") or name
     return ft.View(
         route=route,
         controls=[
-            app_bar("Pay Bill", page),
+            app_bar(owner, page),
             ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
         ],
     )

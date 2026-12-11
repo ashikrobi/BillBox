@@ -2,6 +2,7 @@
 import flet as ft
 
 from storage import add_account, get_accounts
+from db import get_profile_by_name
 from theme import (
     build_accent_button,
     build_text,
@@ -112,10 +113,13 @@ def make_bill_page(bill_type: str):
             icon=ft.Icons.ARROW_BACK,
             on_click=lambda e: page.run_task(page.push_route, "/profile/home"),
         )
+        name = page.state.get("profile", "")
+        profile = get_profile_by_name(name) if name else None
+        owner = (profile or {}).get("owner_name", "") or name
         return ft.View(
             route=route,
             controls=[
-                app_bar(f"{label.title()} bill", page, leading=back_btn),
+                app_bar(owner, page, leading=back_btn),
                 ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
             ],
         )

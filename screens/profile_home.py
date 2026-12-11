@@ -61,10 +61,14 @@ def build_content(page) -> ft.Column:
 
 def build_view(page: ft.Page, route: str) -> ft.View:
     from components import app_bar
+    name = page.state.get("profile", "")
+    profile = get_profile_by_name(name) if name else None
+    profile_name = profile.get("profile_name", name) if profile else name
+    owner = (profile or {}).get("owner_name", "") or name
     return ft.View(
         route=route,
         controls=[
-            app_bar("BillBox", page),
-            ft.SafeArea(expand=True, content=build_content(page)),
+            app_bar(profile_name, page),
+            ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
         ],
     )

@@ -45,10 +45,10 @@ def build_content(page) -> ft.Column:
                     ),
                     ft.Button(
                         "My Accounts",
-                        color=p["accent"],
+                        color=p["primary"],
                         bgcolor="transparent",
                         style=ft.ButtonStyle(
-                            color=p["accent"],
+                            color=p["primary"],
                             bgcolor="transparent",
                             shape=ft.RoundedRectangleBorder(radius=12),
                         ),

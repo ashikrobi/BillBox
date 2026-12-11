@@ -10,7 +10,8 @@ import flet as ft
 MIN_WINDOW_WIDTH = 360
 MIN_WINDOW_HEIGHT = 640
 
-from db import ensure_initialized, set_theme
+from db import ensure_initialized
+from theme import LIGHT, DARK, get_colors
 from screens.create_profile import ROUTE as CREATE_PROFILE_ROUTE
 from screens.create_profile import build_view as build_create_profile
 from screens.home import build_view as build_home
@@ -47,21 +48,12 @@ ROUTES = {
 }
 
 
-def on_theme_change(e):
-    """Apply the chosen theme mode and persist it."""
-    page = e.page
-    page.theme_mode = "dark" if e.control.value else "light"
-    set_theme(page.theme_mode)
-    # Apply scrollbar theme to both themes
-    _apply_scrollbar_theme(page)
-    page.update()
-
-
 def _apply_scrollbar_theme(page: ft.Page):
     """Apply scrollbar theme to both light and dark themes."""
+    colors = get_colors(page)
     scrollbar_theme = ft.ScrollbarTheme(
         thumb_visibility=True,
-        thumb_color="#E24B4A",
+        thumb_color=colors["primary"],
         thickness=5,
         radius=8,
         track_visibility=False,
@@ -76,22 +68,21 @@ def _apply_scrollbar_theme(page: ft.Page):
 
 def main(page: ft.Page):
     page.title = "BillBox"
-    page.theme_mode = ft.ThemeMode.SYSTEM  # default: follow the system
+    page.theme_mode = ft.ThemeMode.SYSTEM
+    page.theme = ft.Theme(color_scheme_seed=LIGHT["primary"], use_material3=True)
+    page.dark_theme = ft.Theme(color_scheme_seed=DARK["primary"], use_material3=True)
+
     page.window.min_width = MIN_WINDOW_WIDTH
     page.window.min_height = MIN_WINDOW_HEIGHT
     page.window.width = 420
     page.window.height = 760
     page.state = {}  # Initialize shared state for screens
 
-    # Set default scrollbar theme for the whole app (both light and dark)
+    # Set default scrollbar theme for the whole app
     _apply_scrollbar_theme(page)
 
     # Initialize database (create tables, migrate old data if any)
     ensure_initialized()
-
-    # Wire the shared theme handler (also used by the app bar + settings switch).
-    page.on_theme_change = on_theme_change
-    # Note: per-view app bars are used via components.app_bar() instead of page.appbar
 
     def _go_default(e):
         """Handle the first tap to land on the home screen."""
@@ -100,11 +91,21 @@ def main(page: ft.Page):
     page.on_click = _go_default
 
     def _route_change():
+        view = ROUTES[page.route](page, page.route)
+        view.bgcolor = get_colors(page)["bg"]
         page.views.clear()
-        page.views.append(ROUTES[page.route](page, page.route))
+        page.views.append(view)
         page.update()
 
     page.on_route_change = _route_change
+
+    def _on_platform_brightness_change(e):
+        if not page.views:
+            return
+        _apply_scrollbar_theme(page)
+        _route_change()
+
+    page.on_platform_brightness_change = _on_platform_brightness_change
 
     # Decide initial route based on whether profiles exist
     from db import list_profiles

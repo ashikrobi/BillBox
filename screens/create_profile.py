@@ -19,7 +19,7 @@ def build_content(page) -> ft.Column:
     state = page.state
     state.setdefault("new_name", "")
     state.setdefault("new_owner", "")
-    error = ft.Text("", color="#E24B4A", size=14)
+    error = ft.Text("", color=p["primary"], size=14)
 
     from db import list_profiles
     has_profiles = bool(list_profiles())
