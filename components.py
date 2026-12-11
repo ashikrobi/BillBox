@@ -7,7 +7,7 @@ the design tokens.
 
 import flet as ft
 from typing import Callable
-from theme import get_palette, is_dark_mode, make_bill_tile
+from theme import get_palette, is_dark_mode, make_bill_tile, TextSize
 
 
 def app_bar(
@@ -37,29 +37,34 @@ def app_bar(
         content=ft.Icon(logo_icon, color=p["on_primary"], size=20),
     )
 
-    # Title row with 12px spacing between logo and text
+    # Title text using the shared type scale
+    title_text = ft.Text(
+        title,
+        size=TextSize.APP_BAR,
+        weight=ft.FontWeight.W_600,
+        color=p["text"],
+        max_lines=1,
+        overflow=ft.TextOverflow.ELLIPSIS,
+    )
+
+    # Title row with 12px spacing between logo and text, vertically centered
     title_row = ft.Row(
-        controls=[
-            logo_container,
-            ft.Text(
-                title,
-                size=16,
-                weight=ft.FontWeight.W_600,
-                color=p["text"],
-                max_lines=1,
-                overflow=ft.TextOverflow.ELLIPSIS,
-            ),
-        ],
+        controls=[logo_container, title_text],
         spacing=12,
         alignment=ft.MainAxisAlignment.START,
         expand=True,
     )
 
+    # App bar with slightly roomier height and vertical padding
     return ft.AppBar(
-        title=title_row,
+        title=ft.Container(
+            content=title_row,
+            padding=ft.Padding(0, 0, 0, 12),  # bottom padding for roominess
+            height=60,  # fixed app bar height
+        ),
         bgcolor=p["surface"],
         leading=leading,
-        leading_width=64 if leading else 16, # Add small gutter if no leading
+        leading_width=64 if leading else 16,
         center_title=False,
     )
 
@@ -67,8 +72,8 @@ def app_bar(
 def page_header(title: str, subtitle: str, chip_text: str | None = None, palette: dict | None = None) -> ft.Column:
     """Page header with title, optional chip, and subtitle.
 
-    - Title: size 26, weight W_700, colour from the ``text`` token.
-    - Subtitle: size 13, colour from the ``muted`` token, placed 2 px below the title.
+    - Title: TextSize.TITLE, weight W_700, colour from the ``text`` token.
+    - Subtitle: TextSize.BODY in the muted color, placed 2 px below the title.
     - Optional chip aligned to the right of the title row:
       ``soft`` background, ``primary`` text, size 12, weight W_600,
       border radius 20, padding 10 horizontal / 4 vertical.
@@ -81,13 +86,13 @@ def page_header(title: str, subtitle: str, chip_text: str | None = None, palette
 
     title_text = ft.Text(
         title,
-        size=26,
+        size=TextSize.TITLE,
         weight=ft.FontWeight.W_700,
         color=p["text"],
     )
     subtitle_text = ft.Text(
         subtitle,
-        size=13,
+        size=TextSize.BODY,
         color=p["muted"],
     )
     chip = None
@@ -153,7 +158,7 @@ def primary_button(text: str, icon: ft.IconData, on_click: Callable[..., None] |
 
     - Full width, height 52 px, border radius 14.
     - ``primary`` background, ``on_primary`` text colour.
-    - Text weight W_600, size 15.
+    - Text weight W_600, size LABEL.
     - Icon placed before the text.
     - Hover: slightly darker primary and a soft shadow that appears/grows.
     """
@@ -166,7 +171,7 @@ def primary_button(text: str, icon: ft.IconData, on_click: Callable[..., None] |
         content=ft.Row(
             controls=[
                 ft.Icon(icon, size=16, color=p["on_primary"]),
-                ft.Text(text, size=15, weight=ft.FontWeight.W_600, color=p["on_primary"]),
+                ft.Text(text, size=TextSize.LABEL, weight=ft.FontWeight.W_600, color=p["on_primary"]),
             ],
             alignment=ft.MainAxisAlignment.START,
         ),
@@ -175,7 +180,7 @@ def primary_button(text: str, icon: ft.IconData, on_click: Callable[..., None] |
             color=p["on_primary"],
             shape=ft.RoundedRectangleBorder(radius=14),
         ),
-        width=None,  # full width
+        expand=True,
         height=52,
         on_click=on_click,
     )
@@ -269,7 +274,7 @@ def back_button(on_click: Callable[..., None], page: ft.Page) -> ft.Row:
                 ft.Icon(ft.Icons.ARROW_BACK_ROUNDED, size=18, color=p["primary"]),
                 ft.Text(
                     "Back",
-                    size=14,
+                    size=TextSize.BODY,
                     weight=ft.FontWeight.W_600,
                     color=p["text"],
                 ),

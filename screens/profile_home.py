@@ -5,6 +5,7 @@ from db import get_profile_by_name
 from theme import (
     build_text,
     get_colors,
+    TextSize,
 )
 from components import app_bar, page_header, dashed_tile, back_button
 
@@ -41,13 +42,36 @@ def build_content(page) -> ft.Column:
         spacing=12,
     )
 
+    # Two-line welcome header using the shared type scale
+    welcome_column = ft.Column(
+        controls=[
+            # Line 1: "Welcome,"
+            ft.Text(
+                "Welcome,",
+                size=TextSize.BODY,
+                color=ft.Colors.with_opacity(0.6, ft.Colors.ON_SURFACE),
+            ),
+            # Line 2: owner's name with ellipsis for long names
+            ft.Text(
+                owner,
+                size=TextSize.TITLE,
+                weight=ft.FontWeight.W_700,
+                max_lines=2,
+                overflow=ft.TextOverflow.ELLIPSIS,
+            ),
+            # "What would you like to do?" below with 4px spacing
+            ft.Text(
+                "What would you like to do?",
+                size=TextSize.BODY,
+                color=ft.Colors.with_opacity(0.6, ft.Colors.ON_SURFACE),
+            ),
+        ],
+        spacing=4,  # 4px gap between lines
+    )
+
     return ft.Column(
         controls=[
-            page_header(
-                title=f"Welcome, {owner}",
-                subtitle="What would you like to do?",
-                palette=p,
-            ),
+            welcome_column,
             tiles_row,
             back_button(
                 lambda _: page.run_task(page.push_route, PROFILES_ROUTE),

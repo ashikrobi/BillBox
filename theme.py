@@ -68,6 +68,18 @@ TILE_ANIMATION_DURATION = 150
 TILE_ANIMATION_CURVE = ft.AnimationCurve.EASE_OUT
 
 # ---------------------------------------------------------------------------
+# Text size scale (shared type scale)
+# ---------------------------------------------------------------------------
+class TextSize:
+    APP_BAR = 18
+    TITLE = 22
+    BODY = 14
+    LABEL = 15
+
+
+# ---------------------------------------------------------------------------
+
+
 # Helpers
 # ---------------------------------------------------------------------------
 
@@ -256,7 +268,7 @@ def make_bill_tile(palette: dict,
 
     # Label
     label = build_text(palette, label_text, is_primary=True,
-                       weight=ft.FontWeight.W_500, size=16)
+                       weight=ft.FontWeight.W_600, size=TextSize.LABEL)
     label.color = text_color if enabled else muted_icon
 
     # Content column (icon + label)
