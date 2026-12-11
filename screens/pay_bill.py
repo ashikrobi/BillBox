@@ -64,13 +64,11 @@ def build_content(page) -> ft.Column:
 
 
 def build_view(page: ft.Page, route: str) -> ft.View:
+    from components import app_bar
     return ft.View(
         route=route,
         controls=[
             app_bar("Pay Bill", page),
-            ft.Container(
-                content=ft.SafeArea(expand=True, content=build_content(page)),
-                padding=ft.Padding(16, 16, 16, 16),
-            ),
+            ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
         ],
     )

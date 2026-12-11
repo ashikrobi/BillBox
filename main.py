@@ -91,16 +91,7 @@ def main(page: ft.Page):
 
     # Wire the shared theme handler (also used by the app bar + settings switch).
     page.on_theme_change = on_theme_change
-    page.appbar = ft.AppBar(
-        title=ft.Text("BillBox", weight=ft.FontWeight.BOLD, size=22),
-        actions=[
-            ft.Switch(
-                label="Dark Theme",
-                thumb_icon=ft.Icons.DARK_MODE,
-                on_change=on_theme_change,
-            ),
-        ],
-    )
+    # Note: per-view app bars are used via components.app_bar() instead of page.appbar
 
     def _go_default(e):
         """Handle the first tap to land on the home screen."""

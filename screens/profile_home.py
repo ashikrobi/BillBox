@@ -60,6 +60,7 @@ def build_content(page) -> ft.Column:
 
 
 def build_view(page: ft.Page, route: str) -> ft.View:
+    from components import app_bar
     return ft.View(
         route=route,
         controls=[

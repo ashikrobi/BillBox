@@ -11,6 +11,7 @@ from theme import (
 
 
 def make_bill_page(bill_type: str):
+    """Shared bill page for Gas, Electricity, and Internet."""
     BILL_LABELS = {"gas": "Gas", "electricity": "Electricity", "internet": "Internet"}
     label = BILL_LABELS.get(bill_type, bill_type.title())
 
@@ -45,10 +46,7 @@ def make_bill_page(bill_type: str):
             accounts = get_accounts(profile, bill_type) if profile else []
             if accounts:
                 e.control.items = [
-                    ft.PopupMenuItem(
-                        content=f"{a['name']} - {a['account_number']}",
-                        on_click=lambda ev, a=a: _fill(a),
-                    )
+                    ft.PopupMenuItem(content=f"{a['name']} - {a['account_number']}", on_click=lambda ev, a=a: _fill(a))
                     for a in accounts
                 ]
             else:
@@ -92,8 +90,7 @@ def make_bill_page(bill_type: str):
 
         return ft.Column(
             controls=[
-                build_text(p, f"{label} bill", is_primary=True,
-                           weight=ft.FontWeight.BOLD, size=22),
+                build_text(p, f"{label} bill", is_primary=True, weight=ft.FontWeight.BOLD, size=22),
                 accounts_btn,
                 name_field,
                 number_field,
@@ -110,19 +107,16 @@ def make_bill_page(bill_type: str):
         )
 
     def build_view(page: ft.Page, route: str) -> ft.View:
+        from components import app_bar
+        back_btn = ft.IconButton(
+            icon=ft.Icons.ARROW_BACK,
+            on_click=lambda e: page.run_task(page.push_route, "/profile/home"),
+        )
         return ft.View(
             route=route,
             controls=[
-                ft.AppBar(
-                    title=build_text(get_palette(is_dark_mode(page)), "BillBox",
-                                     is_primary=True, weight=ft.FontWeight.BOLD),
-                    center_title=True,
-                    leading=ft.IconButton(
-                        icon=ft.Icons.ARROW_BACK,
-                        on_click=lambda e: page.run_task(page.push_route, "/profile/home"),
-                    ),
-                ),
-                ft.SafeArea(expand=True, content=build_content(page)),
+                app_bar(f"{label.title()} bill", page, leading=back_btn),
+                ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
             ],
         )
 

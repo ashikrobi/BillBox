@@ -313,14 +313,10 @@ def build_content(page) -> ft.Column:
 
 
 def build_view(page: ft.Page, route: str) -> ft.View:
-    ab = app_bar("BillBox", page)
     return ft.View(
         route=route,
         controls=[
-            ft.AppBar(
-                title=ab,
-                center_title=False,
-            ),
-            ft.SafeArea(expand=True, content=build_content(page)),
+            app_bar("BillBox", page),
+            ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
         ],
     )

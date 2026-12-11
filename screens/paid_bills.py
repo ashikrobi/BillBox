@@ -470,16 +470,15 @@ def build_view(page: ft.Page, route: str) -> ft.View:
 
     host.content = build_content(page, refresh)
 
+    from components import app_bar
     return ft.View(
         route=route,
         controls=[
-            ft.AppBar(
+            app_bar("Paid Bills", page,
                 leading=ft.IconButton(
                     icon=ft.Icons.ARROW_BACK,
                     on_click=_go_back,
                 ),
-                title=build_text(p, "Paid Bills", is_primary=True, weight=ft.FontWeight.BOLD, size=20),
-                center_title=True,
             ),
             ft.SafeArea(expand=True, content=ft.Container(padding=24, content=host)),
         ],

@@ -10,51 +10,43 @@ from typing import Callable
 from theme import get_palette, is_dark_mode, make_bill_tile
 
 
-def app_bar(title: str, page: ft.Page) -> ft.Container:
+def app_bar(title: str, page: ft.Page, leading: ft.Control | None = None) -> ft.AppBar:
     """Top bar with title and surface background.
 
-    Returns a ft.Container whose content is an ft.Row.
-    The Row keeps only layout properties (controls, alignment, spacing).
-    Padding, background and border are on the Container.
+    Returns a ft.AppBar with consistent styling across all pages:
+    - Purple/teal background from design tokens
+    - Receipt icon on the left (or custom leading widget)
+    - Title text with proper size/weight
+    - Dark theme toggle in actions
     """
-
     p = get_palette(is_dark_mode(page))
 
-    left = ft.Container(
-        width=28,
-        height=28,
-        border_radius=8,
-        bgcolor=p["primary"],
-        content=ft.Icon(ft.Icons.RECEIPT_LONG_ROUNDED, size=16, color=p["on_primary"]),
-    )
+    appbar_leading = None
+    if leading is not None:
+        appbar_leading = ft.Container(
+            width=44,
+            height=44,
+            padding=ft.Padding(left=8, right=4),
+            content=leading,
+        )
 
-    title_text = ft.Text(
-        title,
-        size=16,
-        weight=ft.FontWeight.W_600,
-        color=p["text"],
-    )
-
-    border_strip = ft.Container(height=1, bgcolor=p["border"])
-
-    row = ft.Row(
-        controls=[left, title_text],
-        alignment=ft.MainAxisAlignment.START,
-        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-    )
-
-    # Wrap the row in a Container with padding, background and border
-    container = ft.Container(
-        content=row,
-        padding=ft.Padding.symmetric(horizontal=12, vertical=10),
+    return ft.AppBar(
+        title=ft.Text(
+            title,
+            size=16,
+            weight=ft.FontWeight.W_600,
+            color=p["text"],
+        ),
         bgcolor=p["surface"],
-        border=ft.Border(bottom=ft.BorderSide(1, p["border"])),
+        leading=appbar_leading,
+        actions=[
+            ft.Switch(
+                label="Dark Theme",
+                thumb_icon=ft.Icons.DARK_MODE,
+                on_change=page.on_theme_change,
+            )
+        ],
     )
-
-    # attach border strip under the row for the caller (outside the container)
-    container.border_strip = border_strip
-
-    return container
 
 
 def page_header(title: str, subtitle: str, chip_text: str | None = None, palette: dict | None = None) -> ft.Column:

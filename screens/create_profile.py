@@ -94,14 +94,11 @@ def build_content(page) -> ft.Column:
 
 
 def build_view(page: ft.Page, route: str) -> ft.View:
+    from components import app_bar
     return ft.View(
         route=route,
         controls=[
-            ft.AppBar(
-                title=build_text(get_palette(is_dark_mode(page)), "BillBox",
-                                 is_primary=True, weight=ft.FontWeight.BOLD),
-                center_title=True,
-            ),
-            ft.SafeArea(expand=True, content=build_content(page)),
+            app_bar("BillBox", page),
+            ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
         ],
     )

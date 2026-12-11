@@ -628,6 +628,6 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
     return ft.View(
         route=route,
         controls=[
-            ft.SafeArea(expand=True, content=ft.Container(padding=16, content=content)),
+            ft.SafeArea(expand=True, content=ft.Container(padding=24, content=content)),
         ],
     )
