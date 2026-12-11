@@ -9,6 +9,7 @@ from datetime import datetime
 
 from backup import backup_database, restore_database, backup_filename
 from db import get_db_path, ensure_initialized
+from theme import get_palette, is_dark_mode
 
 ROUTE = "/settings"
 
@@ -154,21 +155,21 @@ def build_view(page: ft.Page, route: str) -> ft.Column:
         title=ft.Text("Settings", size=20, weight=ft.FontWeight.W_600),
         leading=ft.IconButton(
             icon=ft.Icons.ARROW_BACK,
-            icon_color=ft.colors.on_surface,
+            icon_color=ft.Colors.ON_SURFACE,
             tooltip="Back",
             on_click=lambda e: navigate_to_profile_list(),
         ),
         center_title=False,
-        bgcolor=ft.colors.SURFACE,
+        bgcolor=ft.Colors.SURFACE,
     )
 
     # Theme mode selector - check current theme
     current_theme = getattr(page, "theme_mode", ft.ThemeMode.LIGHT)
     theme_dropdown = ft.Dropdown(
         options=[
-            ft.dropdown.Option("Light", key="light"),
-            ft.dropdown.Option("Dark", key="dark"),
-            ft.dropdown.Option("System", key="system"),
+            ft.dropdown.Option("Light", "light"),
+            ft.dropdown.Option("Dark", "dark"),
+            ft.dropdown.Option("System", "system"),
         ],
         value=current_theme.name if hasattr(current_theme, "name") else current_theme,
         on_change=lambda e: set_theme(e.control.value),
@@ -198,20 +199,20 @@ def build_view(page: ft.Page, route: str) -> ft.Column:
     backup_tile = ft.Container(
         content=ft.Row(
             controls=[
-                ft.Icon(ft.Icons.CLOUD_UPLOAD_OUTLINED, size=20, color=ft.colors.TEAL),
+                ft.Icon(ft.Icons.CLOUD_UPLOAD_OUTLINED, size=20, color=ft.Colors.TEAL),
                 ft.Column(
                     controls=[
                         ft.Text("Back up data", size=15, weight=ft.FontWeight.W_600),
                         ft.Text(
                             f"Last backup: {page._last_backup_date}" if page._last_backup_date else "Last backup: never",
                             size=12,
-                            color=ft.colors.MUTED,
+                            color=ft.Colors.MUTED,
                         ),
                     ],
                     spacing=0,
                     tight=True,
                 ),
-                ft.Icon(ft.Icons.CHEVRON_RIGHT, size=16, color=ft.colors.MUTED),
+                ft.Icon(ft.Icons.CHEVRON_RIGHT, size=16, color=ft.Colors.MUTED),
             ],
             spacing=8,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -227,20 +228,20 @@ def build_view(page: ft.Page, route: str) -> ft.Column:
     restore_tile = ft.Container(
         content=ft.Row(
             controls=[
-                ft.Icon(ft.Icons.CLOUD_DOWNLOAD_OUTLINED, size=20, color=ft.colors.TEAL),
+                ft.Icon(ft.Icons.CLOUD_DOWNLOAD_OUTLINED, size=20, color=ft.Colors.TEAL),
                 ft.Column(
                     controls=[
                         ft.Text("Restore from backup", size=15, weight=ft.FontWeight.W_600),
                         ft.Text(
                             "Replaces current data",
                             size=12,
-                            color=ft.colors.MUTED,
+                            color=ft.Colors.MUTED,
                         ),
                     ],
                     spacing=0,
                     tight=True,
                 ),
-                ft.Icon(ft.Icons.CHEVRON_RIGHT, size=16, color=ft.colors.MUTED),
+                ft.Icon(ft.Icons.CHEVRON_RIGHT, size=16, color=ft.Colors.MUTED),
             ],
             spacing=8,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -256,15 +257,15 @@ def build_view(page: ft.Page, route: str) -> ft.Column:
     theme_tile = ft.Container(
         content=ft.Row(
             controls=[
-                ft.Icon(ft.Icons.PALETTE, size=20, color=ft.colors.TEAL),
+                ft.Icon(ft.Icons.PALETTE, size=20, color=ft.Colors.TEAL),
                 ft.Column(
                     controls=[
                         ft.Text("Theme", size=15, weight=ft.FontWeight.W_600),
                         ft.Dropdown(
                             options=[
-                                ft.dropdown.Option("Light", key="light"),
-                                ft.dropdown.Option("Dark", key="dark"),
-                                ft.dropdown.Option("System", key="system"),
+                                ft.dropdown.Option("Light", "light"),
+                                ft.dropdown.Option("Dark", "dark"),
+                                ft.dropdown.Option("System", "system"),
                             ],
                             value=current_theme.name
                             if hasattr(current_theme, "name")
@@ -276,7 +277,7 @@ def build_view(page: ft.Page, route: str) -> ft.Column:
                     spacing=0,
                     tight=True,
                 ),
-                ft.Icon(ft.Icons.CHEVRON_RIGHT, size=16, color=ft.colors.MUTED),
+                ft.Icon(ft.Icons.CHEVRON_RIGHT, size=16, color=ft.Colors.MUTED),
             ],
             spacing=8,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -292,14 +293,14 @@ def build_view(page: ft.Page, route: str) -> ft.Column:
     data_section = ft.Text(
         "Data",
         size=14,
-        color=ft.colors.MUTED,
+        color=ft.Colors.MUTED,
         weight=ft.FontWeight.W_500,
     )
 
     appearance_section = ft.Text(
         "Appearance",
         size=14,
-        color=ft.colors.MUTED,
+        color=ft.Colors.MUTED,
         weight=ft.FontWeight.W_500,
     )
 
