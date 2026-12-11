@@ -17,3 +17,5 @@ wheels/
 *.jks
 data.json
 bundle*.txt
+*.db
+.flet/
