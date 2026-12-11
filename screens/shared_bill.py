@@ -612,7 +612,7 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
     # -------------------------------------------------------------------------
     content = ft.Column(
         controls=[
-            app_bar(config["title"], page),
+            app_bar(config["title"], page, icon=config["icon"]),
             page_subtitle("Add an account or pick a saved one", page),
             tiles_row,
             ft.Container(height=16),

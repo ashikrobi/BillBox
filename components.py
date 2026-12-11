@@ -10,7 +10,12 @@ from typing import Callable
 from theme import get_palette, is_dark_mode, make_bill_tile
 
 
-def app_bar(title: str, page: ft.Page, leading: ft.Control | None = None) -> ft.AppBar:
+def app_bar(
+    title: str,
+    page: ft.Page,
+    leading: ft.Control | None = None,
+    icon: ft.IconData | None = None,
+) -> ft.AppBar:
     """Top bar with title and surface background.
 
     Returns a ft.AppBar with consistent styling across all pages:
@@ -19,7 +24,9 @@ def app_bar(title: str, page: ft.Page, leading: ft.Control | None = None) -> ft.
     """
     p = get_palette(is_dark_mode(page))
 
-    # Logo mark: exactly 36x36 rounded square with receipt icon
+    # Logo mark: exactly 36x36 rounded square; bill pages pass their type
+    # icon, and every other page falls back to the receipt icon.
+    logo_icon = icon if icon is not None else ft.Icons.RECEIPT_LONG
     logo_container = ft.Container(
         width=36,
         height=36,
@@ -27,7 +34,7 @@ def app_bar(title: str, page: ft.Page, leading: ft.Control | None = None) -> ft.
         border_radius=10,
         alignment=ft.Alignment(0, 0),
         expand=False,
-        content=ft.Icon(ft.Icons.RECEIPT_LONG, color=p["on_primary"], size=20),
+        content=ft.Icon(logo_icon, color=p["on_primary"], size=20),
     )
 
     # Title row with 12px spacing between logo and text

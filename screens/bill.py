@@ -14,6 +14,11 @@ from theme import (
 def make_bill_page(bill_type: str):
     """Shared bill page for Gas, Electricity, and Internet."""
     BILL_LABELS = {"gas": "Gas", "electricity": "Electricity", "internet": "Internet"}
+    BILL_ICONS = {
+        "gas": ft.Icons.LOCAL_FIRE_DEPARTMENT,
+        "electricity": ft.Icons.BOLT,
+        "internet": ft.Icons.WIFI,
+    }
     label = BILL_LABELS.get(bill_type, bill_type.title())
 
     def build_content(page) -> ft.Column:
@@ -119,7 +124,12 @@ def make_bill_page(bill_type: str):
         return ft.View(
             route=route,
             controls=[
-                app_bar(f"{label.title()} bill", page, leading=back_btn),
+                app_bar(
+                    f"{label.title()} bill",
+                    page,
+                    leading=back_btn,
+                    icon=BILL_ICONS.get(bill_type),
+                ),
                 ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
             ],
         )
