@@ -92,6 +92,12 @@ def get_db_path() -> str:
     return _resolve_db_path()
 
 
+def get_db_dir() -> Path:
+    """Return the folder containing billbox.db (same parent as get_db_path())."""
+    from pathlib import Path
+    return Path(_resolve_db_path()).parent
+
+
 def connect() -> sqlite3.Connection:
     """Open a database connection with standard pragmas and row factory returning dicts."""
     path = _resolve_db_path()
