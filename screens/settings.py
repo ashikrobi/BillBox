@@ -7,6 +7,7 @@ Registered route: /settings
 import asyncio
 import json
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import flet as ft
@@ -70,74 +71,73 @@ def build_content(page: ft.Page) -> ft.Column:
         except Exception as ex:
             show_snack(f"Backup failed: {str(ex)}")
 
-    # Helper: export profiles, accounts, and paid bills as JSON-serializable dict
-    def _export_for_backup():
-        """Export the data that lives in billbox.db: profiles, accounts, paid bills."""
-        import sqlite3
-        from pathlib import Path
+    # Helper: export profiles, accounts, and paid bills as JSON-serializable dict    def _export_for_backup():
+            """Export the data that lives in billbox.db: profiles, accounts, paid bills."""
+            import sqlite3
+            from db import get_db_path
 
-        db_path = Path("C:/Users/user/HermesWorkingDirectory/Projects/BillBox/billbox.db")
-        if not db_path.exists():
-            return {"profiles": [], "accounts": [], "paid_bills": []}
+            db_path = Path(get_db_path())
+            if not db_path.exists():
+                return {"profiles": [], "accounts": [], "paid_bills": []}
 
-        conn = sqlite3.connect(str(db_path))
-        conn.row_factory = sqlite3.Row
+            conn = sqlite3.connect(str(db_path))
+            conn.row_factory = sqlite3.Row
 
-        data = {
-            "profiles": [],
-            "accounts": [],
-            "paid_bills": [],
-        }
+            data = {
+                "profiles": [],
+                "accounts": [],
+                "paid_bills": [],
+            }
 
-        # Export profiles
-        profiles = conn.execute(
-            "SELECT id, profile_name, owner_name, created_at FROM profiles ORDER BY created_at"
-        ).fetchall()
-        for row in profiles:
-            data["profiles"].append(
-                {
-                    "id": row["id"],
-                    "profile_name": row["profile_name"],
-                    "owner_name": row["owner_name"],
-                    "created_at": row["created_at"],
-                }
-            )
+            # Export profiles
+            profiles = conn.execute(
+                "SELECT id, profile_name, owner_name, created_at FROM profiles ORDER BY created_at"
+            ).fetchall()
+            for row in profiles:
+                data["profiles"].append(
+                    {
+                        "id": row["id"],
+                        "profile_name": row["profile_name"],
+                        "owner_name": row["owner_name"],
+                        "created_at": row["created_at"],
+                    }
+                )
 
-        # Export accounts
-        accounts = conn.execute(
-            "SELECT id, profile_id, bill_type, name, account_number, created_at FROM accounts ORDER BY created_at"
-        ).fetchall()
-        for row in accounts:
-            data["accounts"].append(
-                {
-                    "id": row["id"],
-                    "profile_id": row["profile_id"],
-                    "bill_type": row["bill_type"],
-                    "name": row["name"],
-                    "account_number": row["account_number"],
-                    "created_at": row["created_at"],
-                }
-            )
+            # Export accounts
+            accounts = conn.execute(
+                "SELECT id, profile_id, bill_type, name, account_number, created_at FROM accounts ORDER BY created_at"
+            ).fetchall()
+            for row in accounts:
+                data["accounts"].append(
+                    {
+                        "id": row["id"],
+                        "profile_id": row["profile_id"],
+                        "bill_type": row["bill_type"],
+                        "name": row["name"],
+                        "account_number": row["account_number"],
+                        "created_at": row["created_at"],
+                    }
+                )
 
-        # Export paid bills
-        bills = conn.execute(
-            "SELECT id, profile_id, bill_type, account_name, account_number, amount, created_at FROM paid_bills ORDER BY created_at"
-        ).fetchall()
-        for row in bills:
-            data["paid_bills"].append(
-                {
-                    "id": row["id"],
-                    "profile_id": row["profile_id"],
-                    "bill_type": row["bill_type"],
-                    "account_name": row["account_name"],
-                    "account_number": row["account_number"],
-                    "amount": row["amount"],
-                    "created_at": row["created_at"],
-                }
-            )
+            # Export paid bills
+            bills = conn.execute(
+                "SELECT id, profile_id, bill_type, account_name, account_number, amount, created_at FROM paid_bills ORDER BY created_at"
+            ).fetchall()
+            for row in bills:
+                data["paid_bills"].append(
+                    {
+                        "id": row["id"],
+                        "profile_id": row["profile_id"],
+                        "bill_type": row["bill_type"],
+                        "account_name": row["account_name"],
+                        "account_number": row["account_number"],
+                        "amount": row["amount"],
+                        "created_at": row["created_at"],
+                    }
+                )
 
-        conn.close()
-        return data
+            conn.close()
+            return data
 
     # ---- Restore flow (async) ----
     async def restore_flow(e=None):
