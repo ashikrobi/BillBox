@@ -4,7 +4,7 @@
 BillBox - Flet Python bill & expense manager. Run with `flet run main.py` or `python main.py`.
 
 ## Current Status
-Settings page uses custom AppBar (no logo overlap) with a title-only header; the Back button is full width at the bottom of the scrollable content, 24px below the Theme card. Backup/Restore uses Flet 1.x FilePicker service pattern (page.services.append, page.run_task, src_bytes for Android/Windows portability). Restore validates JSON and uses single SQLite transaction (BEGIN/COMMIT/ROLLBACK). Theme tile and Appearance section preserved. Export uses get_db_path() (not hardcoded path). _export_for_backup definition restored above its call (it had been swallowed by a comment in b52d31d, causing NameError on Back up data).
+Settings page uses custom AppBar (no logo overlap) with a title-only header; the Back button is full width at the bottom of the scrollable content, 24px below the Restore from backup card (Column spacing 12 + margin top 12). Backup/Restore uses Flet 1.x FilePicker service pattern (page.services.append, page.run_task, src_bytes for Android/Windows portability). Restore validates JSON and uses single SQLite transaction (BEGIN/COMMIT/ROLLBACK). Theme setting removed: Settings shows only Data section (Back up data, Restore from backup) + Back; app always follows system light/dark (page.theme_mode = SYSTEM at startup in main.py; no saved theme is read or applied). Export uses get_db_path() (not hardcoded path). _export_for_backup definition restored above its call (it had been swallowed by a comment in b52d31d, causing NameError on Back up data).
 
 ## Done
 - [x] Added logo mark to app_bar using theme tokens p["primary"] and p["on_primary"]
@@ -24,6 +24,7 @@ Settings page uses custom AppBar (no logo overlap) with a title-only header; the
 - [x] settings: move Back button to bottom of scrollable content, full width, 24px below Theme card; header title-only (this session)
 - [x] components: add full_width option to back_button reusing the same pill style/colors (this session)
 - [x] settings: restore _export_for_backup definition before its call, fixing pre-existing NameError on Back up data (this session)
+- [x] settings: remove Theme setting + Appearance section + theme chooser; Settings now Data section (Back up data, Restore from backup) + Back only; app follows system light/dark (commit d54514e)
 
 ## In Progress
 - None
