@@ -4,7 +4,7 @@
 BillBox - Flet Python bill & expense manager. Run with `flet run main.py` or `python main.py`.
 
 ## Current Status
-Settings page rewritten to use shared themed page wrapper (`ft.View` + `components.app_bar()` + `ft.SafeArea(ft.Container(padding=24))`). Theme dropdown replaced with tile row opening theme selection dialog. Cloud icon in profile list app bar has right padding (36px) matching logo left inset. All Dropdown `border_color` usage removed.
+Settings page uses custom AppBar (no logo overlap) for clean header: [Back button] [Settings title]. Backup/Restore uses Flet 1.x FilePicker service pattern (page.services.append, page.run_task, src_bytes for Android/Windows portability). Restore validates JSON and uses single SQLite transaction (BEGIN/COMMIT/ROLLBACK). Theme tile and Appearance section preserved. Export uses get_db_path() (not hardcoded path).
 
 ## Done
 - [x] Added logo mark to app_bar using theme tokens p["primary"] and p["on_primary"]
