@@ -1,20 +1,20 @@
 [project]
 name = "billbox"
-version = "0.1.1"
-description = "Add your description here"
+version = "0.1.2"
+description = "BillBox - Bill management application"
 readme = "README.md"
-authors = [
-    { name = "BillBox Dev", email = "dev@example.com" }
-]
+authors = [{name = "BillBox Dev", email = "dev@example.com"}]
 requires-python = ">=3.12"
-dependencies = [
-    "flet>=1.1.4",
-]
+dependencies = ["flet==1.1.4"]
 
 [project.scripts]
 billbox = "billbox:main"
 
 [tool.flet]
+product = "BillBox"
+org = "com.ashikrobi"
+company = "BillBox Team"
+copyright = "2026 BillBox"
 icon = "assets/icon.png"
 icon_android = "assets/icon_android.png"
 
