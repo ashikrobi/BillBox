@@ -28,6 +28,10 @@ Settings page uses custom AppBar (no logo overlap) with a title-only header; the
 ## In Progress
 - None
 
+## Done
+- [x] (2026-12-12) Back button on Settings navigates to real home page (/profile/home) instead of placeholder (/)
+- [x] (2026-12-12) Settings -> Back lands on the real home page with the Pay Bill grid, in both light and dark themes
+
 ## Next Steps
 - None (all requested tasks complete)
 

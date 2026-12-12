@@ -406,7 +406,7 @@ def build_content(page: ft.Page) -> ft.Column:
     data_section = ft.Text("Data", size=TextSize.BODY, color=muted_color, weight=ft.FontWeight.W_500)
     appearance_section = ft.Text("Appearance", size=TextSize.BODY, color=muted_color, weight=ft.FontWeight.W_500)
 
-    back_row = back_button(lambda _: page.navigate("/"), page, full_width=True)
+    back_row = back_button(lambda _: page.navigate("/profile/home"), page, full_width=True)
     # Column spacing already adds 12px; add 12 more for a 24px gap after the Theme card.
     back_row.margin = ft.Margin.only(top=12)
 
