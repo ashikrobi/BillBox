@@ -1,6 +1,6 @@
 """Settings page for BillBox.
 
-Provides Backup/Restore for the database and Appearance theme options.
+Provides Backup/Restore for the database.
 Registered route: /settings
 """
 
@@ -329,82 +329,10 @@ def build_content(page: ft.Page) -> ft.Column:
     backup_tile = make_tile_container(p, backup_content, on_click=lambda e: page.run_task(backup_flow))
     restore_tile = make_tile_container(p, restore_content, on_click=lambda e: page.run_task(restore_flow))
 
-    # Theme tile (preserved from original UI)
-    current_mode = getattr(page, "theme_mode", ft.ThemeMode.SYSTEM)
-    theme_str = "System"
-    if current_mode == ft.ThemeMode.LIGHT:
-        theme_str = "Light"
-    elif current_mode == ft.ThemeMode.DARK:
-        theme_str = "Dark"
-
-    def _confirm_theme(_):
-        val = getattr(page, "theme_mode", ft.ThemeMode.SYSTEM)
-        if val == ft.ThemeMode.LIGHT:
-            page.theme_mode = ft.ThemeMode.LIGHT
-        elif val == ft.ThemeMode.DARK:
-            page.theme_mode = ft.ThemeMode.DARK
-        # else: keep System
-        page.pop_dialog()
-        page.views.clear()
-        page.views.append(build_view(page, ROUTE))
-        page.update()
-
-    def _cancel_theme(_):
-        page.pop_dialog()
-
-    theme_content = ft.Row(
-        controls=[
-            ft.Icon(ft.Icons.PALETTE_OUTLINED, size=24, color=primary_color),
-            ft.Column(
-                controls=[
-                    ft.Text("Theme", size=TextSize.LABEL, weight=ft.FontWeight.W_600, color=text_color),
-                    ft.Text(f"Light, dark or system ({theme_str})", size=TextSize.BODY, color=muted_color),
-                ],
-                spacing=2,
-                expand=True,
-            ),
-        ],
-        spacing=12,
-        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-    )
-
-    theme_tile = make_tile_container(p, theme_content, on_click=lambda e: page.show_dialog(
-        ft.AlertDialog(
-            content=ft.Container(
-                content=ft.Column(
-                    controls=[
-                        ft.Text("Choose theme", size=20, weight=ft.FontWeight.W_600, color=text_color, text_align=ft.TextAlign.CENTER),
-                        ft.RadioGroup(
-                            value=theme_str,
-                            content=ft.Column(
-                                controls=[
-                                    ft.Radio(value="System", label="System"),
-                                    ft.Radio(value="Light", label="Light"),
-                                    ft.Radio(value="Dark", label="Dark"),
-                                ],
-                                spacing=8,
-                                tight=True,
-                            ),
-                        ),
-                        ft.Container(height=16),
-                        ft.Column(controls=[ft.TextButton("Apply", on_click=_confirm_theme), ft.OutlinedButton("Cancel", on_click=_cancel_theme)], spacing=8, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
-                    ],
-                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                    tight=True,
-                ),
-                width=320,
-            ),
-            actions=[],
-            shape=ft.RoundedRectangleBorder(radius=16),
-            bgcolor=p["surface"],
-        )
-    ))
-
     data_section = ft.Text("Data", size=TextSize.BODY, color=muted_color, weight=ft.FontWeight.W_500)
-    appearance_section = ft.Text("Appearance", size=TextSize.BODY, color=muted_color, weight=ft.FontWeight.W_500)
 
     back_row = back_button(lambda _: page.navigate("/profiles"), page, full_width=True)
-    # Column spacing already adds 12px; add 12 more for a 24px gap after the Theme card.
+    # Column spacing already adds 12px; add 12 more for a 24px gap after the Restore card.
     back_row.margin = ft.Margin.only(top=12)
 
     return ft.Column(
@@ -412,9 +340,6 @@ def build_content(page: ft.Page) -> ft.Column:
             data_section,
             backup_tile,
             restore_tile,
-            ft.Container(height=8),
-            appearance_section,
-            theme_tile,
             back_row,
         ],
         spacing=12,
