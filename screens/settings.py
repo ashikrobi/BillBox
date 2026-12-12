@@ -43,35 +43,8 @@ def build_content(page: ft.Page) -> ft.Column:
 
     # ---- Backup flow (async) ----
     async def backup_flow(e=None):
-        try:
-            # Export all data to JSON
-            export_data = _export_for_backup()
-
-            # Generate JSON bytes (src_bytes approach for portability
-            # across Windows and Android per Flet 1.1.4 guidance)
-            json_bytes = json.dumps(export_data, indent=2, ensure_ascii=False).encode("utf-8")
-
-            # Open save dialog; src_bytes writes the bytes directly
-            # instead of requiring a post-hoc write, which avoids
-            # Android path issues described in the task ANDROID NOTE.
-            path = await page.run_task(
-                picker.save_file,
-                dialog_title="Back up data",
-                file_name="billbox-backup.json",
-                allowed_extensions=["json"],
-                src_bytes=json_bytes,
-            )
-            if not path:
-                return  # User cancelled
-
-            # Update last backup date display
-            page._last_backup_date = datetime.now().strftime("%Y-%m-%d")
-
-            show_snack("Backup saved")
-        except Exception as ex:
-            show_snack(f"Backup failed: {str(ex)}")
-
-    # Helper: export profiles, accounts, and paid bills as JSON-serializable dict    def _export_for_backup():
+        # Helper: export profiles, accounts, and paid bills as JSON-serializable dict
+        def _export_for_backup():
             """Export the data that lives in billbox.db: profiles, accounts, paid bills."""
             import sqlite3
             from db import get_db_path
@@ -138,6 +111,34 @@ def build_content(page: ft.Page) -> ft.Column:
 
             conn.close()
             return data
+
+        try:
+            # Export all data to JSON
+            export_data = _export_for_backup()
+
+            # Generate JSON bytes (src_bytes approach for portability
+            # across Windows and Android per Flet 1.1.4 guidance)
+            json_bytes = json.dumps(export_data, indent=2, ensure_ascii=False).encode("utf-8")
+
+            # Open save dialog; src_bytes writes the bytes directly
+            # instead of requiring a post-hoc write, which avoids
+            # Android path issues described in the task ANDROID NOTE.
+            path = await page.run_task(
+                picker.save_file,
+                dialog_title="Back up data",
+                file_name="billbox-backup.json",
+                allowed_extensions=["json"],
+                src_bytes=json_bytes,
+            )
+            if not path:
+                return  # User cancelled
+
+            # Update last backup date display
+            page._last_backup_date = datetime.now().strftime("%Y-%m-%d")
+
+            show_snack("Backup saved")
+        except Exception as ex:
+            show_snack(f"Backup failed: {str(ex)}")
 
     # ---- Restore flow (async) ----
     async def restore_flow(e=None):
@@ -405,6 +406,10 @@ def build_content(page: ft.Page) -> ft.Column:
     data_section = ft.Text("Data", size=TextSize.BODY, color=muted_color, weight=ft.FontWeight.W_500)
     appearance_section = ft.Text("Appearance", size=TextSize.BODY, color=muted_color, weight=ft.FontWeight.W_500)
 
+    back_row = back_button(lambda _: page.navigate("/"), page, full_width=True)
+    # Column spacing already adds 12px; add 12 more for a 24px gap after the Theme card.
+    back_row.margin = ft.Margin.only(top=12)
+
     return ft.Column(
         controls=[
             data_section,
@@ -413,6 +418,7 @@ def build_content(page: ft.Page) -> ft.Column:
             ft.Container(height=8),
             appearance_section,
             theme_tile,
+            back_row,
         ],
         spacing=12,
         scroll=ft.ScrollMode.AUTO,
@@ -422,15 +428,8 @@ def build_content(page: ft.Page) -> ft.Column:
 def build_view(page: ft.Page, route: str) -> ft.View:
     p = get_palette(is_dark_mode(page))
 
-    # BUG 1 FIX: For Settings, create a custom AppBar without the logo
-    # so the header is one clean Row: [Back button] [Settings title]
-    # The shared app_bar() includes a logo that overlaps the Back button.
-    # Instead, build the header manually with just the back button and title.
-    back_btn = back_button(lambda _: page.navigate("/"), page)
-
+    # Settings header: title only. The Back button lives at the bottom of the page.
     header = ft.AppBar(
-        leading=back_btn,
-        leading_width=120,
         title=ft.Text(
             "Settings",
             size=TextSize.APP_BAR,
@@ -439,7 +438,9 @@ def build_view(page: ft.Page, route: str) -> ft.View:
         ),
         bgcolor=p["surface"],
         center_title=False,
-        # No icon parameter = no logo container, avoiding the overlap
+        # No icon parameter = no logo container, avoiding the overlap.
+        # Disable the implicit back arrow so the header stays title-only.
+        automatically_imply_leading=False,
     )
 
     return ft.View(

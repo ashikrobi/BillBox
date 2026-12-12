@@ -251,12 +251,15 @@ def page_subtitle(text: str, page: ft.Page) -> ft.Container:
     )
 
 
-def back_button(on_click: Callable[..., None], page: ft.Page) -> ft.Row:
+def back_button(on_click: Callable[..., None], page: ft.Page, full_width: bool = False) -> ft.Row:
     """Compact back button aligned with the tile grid left edge.
 
     Width: fixed 112, height 40. Returned wrapped in ft.Row([button],
     alignment=ft.MainAxisAlignment.START) so the parent Column cannot stretch it.
-    Do not use expand anywhere on this button or its container.
+    The compact form does not use expand anywhere on this button or its container.
+
+    full_width=True drops the fixed 112px width, makes the button expand to the
+    full width of the parent Row and returns a Row without the START alignment.
 
     Centering: pill content centered both ways. ft.Container with
     alignment=ft.Alignment.CENTER containing a Row(controls=[icon, text],
@@ -289,11 +292,14 @@ def back_button(on_click: Callable[..., None], page: ft.Page) -> ft.Row:
             tight=True,
         ),
         alignment=ft.Alignment.CENTER,
-        width=112,
+        width=None if full_width else 112,
         height=40,
         border_radius=14,
         bgcolor=p["soft"],
         on_click=on_click,
         ink=True,
     )
+    if full_width:
+        pill.expand = True
+        return ft.Row([pill])
     return ft.Row([pill], alignment=ft.MainAxisAlignment.START)

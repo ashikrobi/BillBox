@@ -4,7 +4,7 @@
 BillBox - Flet Python bill & expense manager. Run with `flet run main.py` or `python main.py`.
 
 ## Current Status
-Settings page uses custom AppBar (no logo overlap) for clean header: [Back button] [Settings title]. Backup/Restore uses Flet 1.x FilePicker service pattern (page.services.append, page.run_task, src_bytes for Android/Windows portability). Restore validates JSON and uses single SQLite transaction (BEGIN/COMMIT/ROLLBACK). Theme tile and Appearance section preserved. Export uses get_db_path() (not hardcoded path).
+Settings page uses custom AppBar (no logo overlap) with a title-only header; the Back button is full width at the bottom of the scrollable content, 24px below the Theme card. Backup/Restore uses Flet 1.x FilePicker service pattern (page.services.append, page.run_task, src_bytes for Android/Windows portability). Restore validates JSON and uses single SQLite transaction (BEGIN/COMMIT/ROLLBACK). Theme tile and Appearance section preserved. Export uses get_db_path() (not hardcoded path). _export_for_backup definition restored above its call (it had been swallowed by a comment in b52d31d, causing NameError on Back up data).
 
 ## Done
 - [x] Added logo mark to app_bar using theme tokens p["primary"] and p["on_primary"]
@@ -21,6 +21,9 @@ Settings page uses custom AppBar (no logo overlap) for clean header: [Back butto
 - [x] profile list: app bar icon spacing (commit 7559a3d)
 - [x] settings: fix header overlap - logo removed from AppBar, header is [Back button] [Settings title] (this session)
 - [x] settings: fix backup/restore - FilePicker uses Flet 1.x service pattern (page.services.append, page.run_task, src_bytes) (this session)
+- [x] settings: move Back button to bottom of scrollable content, full width, 24px below Theme card; header title-only (this session)
+- [x] components: add full_width option to back_button reusing the same pill style/colors (this session)
+- [x] settings: restore _export_for_backup definition before its call, fixing pre-existing NameError on Back up data (this session)
 
 ## In Progress
 - None
@@ -32,7 +35,11 @@ Settings page uses custom AppBar (no logo overlap) for clean header: [Back butto
 - (2026-12-12) Settings page uses `components.app_bar()` and returns `ft.View` following the same pattern as profile_list.py, home.py, profile_home.py, paid_bills.py
 - (2026-12-12) Theme dropdown removed; tapping Theme tile opens an AlertDialog with RadioGroup (System/Light/Dark) wired to page.theme_mode
 - (2026-12-12) Cloud icon wrapped in Container with padding=36px right, width=76, height=48 for touch area >= 40x40
+- (2026-12-12) Back button full width uses an optional full_width flag on components.back_button (pill expand=True inside a bare Row) instead of duplicating the pill style
+- (2026-12-12) 24px gap is Column spacing 12 + margin top 12; a height=24 spacer plus spacing would total 48px
+- (2026-12-12) Moved _export_for_backup above the backup try block; in b52d31d its def line was commented out and the body sat inside the except block, causing NameError
 
 ## Known Issues / Risks
 - No remaining Dropdown.border_color usage found (only TextField.border_color in shared_bill.py which is not deprecated)
 - Settings page theme switcher dialog requires page.reload or view rebuild to apply theme changes visually; implemented via page.views.clear() + page.views.append(build_view) + page.update()
+- Pre-existing (not touched): theme dialog Apply reads page.theme_mode instead of the RadioGroup selection, so choosing Dark/Light and pressing Apply may not switch the theme
