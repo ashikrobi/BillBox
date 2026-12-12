@@ -593,18 +593,20 @@ def build_bill_page(page: ft.Page, route: str, bill_type: str) -> ft.View:
     add_account_tile = make_bill_tile(
         p, ft.Icons.PERSON_ADD, "Add Account", on_click=lambda e: _open_add_account_dialog(),
     )
-    add_account_tile.width = TILE_WIDTH
 
     saved_accounts_tile = make_bill_tile(
         p, ft.Icons.BOOKMARK_OUTLINE, "Saved Account", on_click=lambda e: _open_saved_accounts_sheet(),
     )
-    saved_accounts_tile.width = TILE_WIDTH
+
+    # Both tiles expand to fill half the width each, with a 12px gap between them
+    add_account_tile.expand = 1
+    saved_accounts_tile.expand = 1
 
     tiles_row = ft.Row(
         controls=[add_account_tile, saved_accounts_tile],
         alignment=ft.MainAxisAlignment.START,
-        spacing=16,
-        wrap=True,
+        spacing=12,
+        wrap=False,
     )
 
     # -------------------------------------------------------------------------
