@@ -1,11 +1,11 @@
 [project]
 name = "billbox"
-version = "0.1.5"
+version = "0.1.7"
 description = "BillBox - Bill management application"
 readme = "README.md"
 authors = [{name = "BillBox Dev", email = "dev@example.com"}]
 requires-python = ">=3.12"
-dependencies = ["flet==1.1.4"]
+dependencies = ["flet==1.1.4", "flet-permission-handler==1.1.4"]
 
 [project.scripts]
 billbox = "billbox:main"
@@ -20,8 +20,10 @@ icon_android = "assets/icon_android.png"
 
 [tool.flet.android.permission]
 "android.permission.MANAGE_EXTERNAL_STORAGE" = true
-"android.permission.READ_EXTERNAL_STORAGE" = true
-"android.permission.WRITE_EXTERNAL_STORAGE" = true
+"android.permission.INTERNET" = false
+"android.permission.ACCESS_NETWORK_STATE" = false
+"android.permission.READ_EXTERNAL_STORAGE" = false
+"android.permission.WRITE_EXTERNAL_STORAGE" = false
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
