@@ -358,7 +358,7 @@ def build_content(page: ft.Page) -> ft.Column:
         page.services.append(page._dir_picker)
     dir_picker = page._dir_picker
 
-    async def choose_folder(e):
+    async def choose_folder(e=None):
         nonlocal db_message
         # Android: check for MANAGE_EXTERNAL_STORAGE permission before opening picker
         if os.name == "nt" and sys.platform.lower().startswith("andro"):
@@ -445,7 +445,7 @@ def build_content(page: ft.Page) -> ft.Column:
                 )
         page.update()
 
-    async def use_default(e):
+    async def use_default(e=None):
         nonlocal db_message
         # Reset to default path - remove db_folder from config
         config = _load_config() or {}
@@ -460,12 +460,12 @@ def build_content(page: ft.Page) -> ft.Column:
 
     db_choose_btn = ft.Button(
         "Choose folder",
-        on_click=lambda e: page.run_task(choose_folder),
+        on_click=choose_folder,
         width=None,
     )
     db_use_default_btn = ft.OutlinedButton(
         "Use default",
-        on_click=lambda e: page.run_task(use_default),
+        on_click=use_default,
         width=None,
     )
 
