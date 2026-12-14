@@ -273,7 +273,11 @@ def build_content(page: ft.Page) -> ft.Column:
 
                 show_snack("Restore complete")
                 page._last_backup_date = None  # Reset since data changed
-                page.navigate("/")
+                
+                # After restore, route correctly based on profiles presence
+                from db import list_profiles
+                target = "/profiles" if list_profiles() else "/profile/create"
+                page.navigate(target)
                 page.update()
             except Exception as ex:
                 # Attempt rollback on failure
@@ -400,6 +404,15 @@ def build_content(page: ft.Page) -> ft.Column:
             config = _load_config() or {}
             config["db_folder"] = str(chosen_folder)
             _save_config(config)
+
+            # Update global _DB_PATH so it's used immediately
+            import db
+            db._DB_PATH = str(chosen_db)
+            
+            # Route correctly after choosing folder
+            from db import list_profiles
+            target = "/profiles" if list_profiles() else "/profile/create"
+            page.navigate(target)
         else:
             # Copy current db into the new folder
             try:
@@ -413,6 +426,15 @@ def build_content(page: ft.Page) -> ft.Column:
                 config = _load_config() or {}
                 config["db_folder"] = str(chosen_folder)
                 _save_config(config)
+                
+                # Update global _DB_PATH so it's used immediately
+                import db
+                db._DB_PATH = str(chosen_db)
+                
+                # Route correctly after choosing folder
+                from db import list_profiles
+                target = "/profiles" if list_profiles() else "/profile/create"
+                page.navigate(target)
             except Exception as ex:
                 db_message = ft.Text(
                     f"Failed to copy database: {str(ex)}",
@@ -434,7 +456,7 @@ def build_content(page: ft.Page) -> ft.Column:
         )
         page.update()
 
-    db_choose_btn = ft.ElevatedButton(
+    db_choose_btn = ft.Button(
         "Choose folder",
         on_click=lambda e: page.run_task(choose_folder),
         width=None,
@@ -471,7 +493,19 @@ def build_content(page: ft.Page) -> ft.Column:
     data_section = ft.Text("Data", size=TextSize.BODY, color=muted_color, weight=ft.FontWeight.W_500)
 
 
-    back_row = back_button(lambda _: page.navigate("/profiles"), page, full_width=True)
+    # Determine where to return on Back
+    # Check if we came from create_profile (stored in page state)
+    from_route = page.state.get("settings_from")
+    if not from_route:
+        from db import list_profiles
+        has_profiles = bool(list_profiles())
+        from_route = "/profiles" if has_profiles else "/profile/create"
+    
+    def _go_back(_=None):
+        # Navigate back to where we came from
+        page.navigate(from_route)
+
+    back_row = back_button(_go_back, page, full_width=True)
     # Column spacing already adds 12px; add 12 more for a 24px gap after the Restore card.
     back_row.margin = ft.Margin.only(top=12)
 

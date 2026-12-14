@@ -95,10 +95,16 @@ def build_content(page) -> ft.Column:
 
 def build_view(page: ft.Page, route: str) -> ft.View:
     from components import app_bar
+    p = get_palette(is_dark_mode(page))
     return ft.View(
         route=route,
         controls=[
-            app_bar("BillBox", page),
+            app_bar("BillBox", page, actions=[ft.IconButton(
+                icon=ft.Icons.CLOUD_UPLOAD,
+                tooltip="Settings",
+                on_click=lambda e: ([page.state.update({"settings_from":"/profile/create"}), page.navigate("/settings")]),
+                icon_color=p["primary"],
+            )]),
             ft.SafeArea(expand=True, content=ft.Container(padding=24, content=build_content(page))),
         ],
     )

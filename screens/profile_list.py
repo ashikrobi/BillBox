@@ -322,7 +322,7 @@ def build_view(page: ft.Page, route: str) -> ft.View:
                             content=ft.IconButton(
                                 icon=ft.Icons.CLOUD_UPLOAD_OUTLINED,
                                 tooltip="Backup and settings",
-                                on_click=lambda e: page.navigate("/settings"),
+                                on_click=lambda e: ([page.state.update({"settings_from":"/profiles"}), page.navigate("/settings")]),
                                 icon_color=ft.Colors.TEAL,
                             ),
                             padding=ft.Padding.only(right=36),
