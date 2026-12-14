@@ -18,4 +18,5 @@ wheels/
 data.json
 bundle*.txt
 *.db
-.flet/BillBox.spec
+.flet/
+BillBox.spec
