@@ -16,10 +16,14 @@ import json
 def app_data_dir() -> Path:
     """Return the folder where the app data should live.
 
-    - When frozen (PyInstaller .exe): next to the .exe (sys.executable parent)
-    - When running from source: the project folder (same as __file__ parent)
+    - When frozen (PyInstaller .exe): APPDATA\\BillBox if APPDATA is set,
+      otherwise next to the .exe (sys.executable parent).
+    - When running from source: the project folder (same as __file__ parent).
     """
     if getattr(sys, "frozen", False):
+        appdata = os.getenv("APPDATA")
+        if appdata:
+            return Path(appdata) / "BillBox"
         return Path(sys.executable).parent
     return Path(__file__).resolve().parent.parent
 
