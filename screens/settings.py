@@ -334,23 +334,21 @@ def build_content(page: ft.Page) -> ft.Column:
     backup_tile = make_tile_container(p, backup_content, on_click=lambda e: page.run_task(backup_flow))
     restore_tile = make_tile_container(p, restore_content, on_click=lambda e: page.run_task(restore_flow))
     # ---- Database location card ---
-    from db import get_db_path, get_db_dir, _resolve_db_path, _save_config, _load_config, app_data_dir
+    from db import get_db_path, get_db_dir, _save_config, _load_config, app_data_dir
     import shutil
     from pathlib import Path
     import sys
 
     current_db_dir = get_db_dir()
     current_db_path = Path(get_db_path())
-    db_message = ""
-
-    # Check if current db is already in a custom folder (not the default AppData location)
+    
+    # Use a reactive approach for the message: make it a control that can be updated.
+    db_message_control = ft.Text(size=TextSize.BODY, color=primary_color)
+    
+    # Check if current db is already in a custom folder
     default_dir = Path(app_data_dir())
     if current_db_dir != default_dir and current_db_dir.exists():
-        db_message = ft.Text(
-            "Database is stored in a custom folder.",
-            size=TextSize.BODY,
-            color=primary_color,
-        )
+        db_message_control.value = "Database is stored in a custom folder."
 
     # Directory picker for choosing a new folder
     if not hasattr(page, "_dir_picker"):
@@ -359,10 +357,8 @@ def build_content(page: ft.Page) -> ft.Column:
     dir_picker = page._dir_picker
 
     async def choose_folder(e=None):
-        nonlocal db_message
-        # Android: check for MANAGE_EXTERNAL_STORAGE permission before opening picker
+        # Android: check for MANAGE_EXTERNAL_STORAGE permission
         if os.name == "nt" and sys.platform.lower().startswith("andro"):
-            # Check permission state - for Flet 1.1.4
             try:
                 perm_state = await page.get_permission_state(
                     ft.PermissionId.MANAGE_EXTERNAL_STORAGE
@@ -370,7 +366,6 @@ def build_content(page: ft.Page) -> ft.Column:
             except Exception:
                 perm_state = ft.PermissionState.GRANTED
             if perm_state != ft.PermissionState.GRANTED:
-                # Show explanation and request permission
                 try:
                     perm_requested = await page.request_permission(
                         ft.PermissionId.MANAGE_EXTERNAL_STORAGE
@@ -378,119 +373,84 @@ def build_content(page: ft.Page) -> ft.Column:
                 except Exception:
                     perm_requested = False
                 if not perm_requested:
-                    db_message = ft.Text(
-                        "Database folder access denied. Using default location.",
-                        size=TextSize.BODY,
-                        color="red",
-                    )
+                    db_message_control.value = "Database folder access denied. Using default location."
+                    db_message_control.color = "red"
                     page.update()
                     return
 
         # Open directory picker
         result = await page.run_task(dir_picker.get_directory_path, dialog_title="Choose database folder")
         if not result:
-            return  # User cancelled
+            return
         chosen_folder = Path(result)
         chosen_folder.mkdir(parents=True, exist_ok=True)
 
         # Check if billbox.db already exists in the chosen folder
         chosen_db = chosen_folder / "billbox.db"
         if chosen_db.exists():
-            # Use existing db - never overwrite
-            db_message = ft.Text(
-                f"Using existing billbox.db in {chosen_folder}. (Restore the app to apply changes.)",
-                size=TextSize.BODY,
-                color=primary_color,
-            )
-            # Still save the db_folder to config.json so it's used going forward
+            db_message_control.value = f"Using existing billbox.db in {chosen_folder}. (Restore the app to apply changes.)"
+            db_message_control.color = primary_color
             config = _load_config() or {}
             config["db_folder"] = str(chosen_folder)
             _save_config(config)
-
-            # Update global _DB_PATH so it's used immediately
             import db
             db._DB_PATH = str(chosen_db)
-            
-            # Route correctly after choosing folder
             from db import list_profiles
             target = "/profiles" if list_profiles() else "/profile/create"
             page.navigate(target)
         else:
-            # Copy current db into the new folder
             try:
                 shutil.copy2(str(current_db_path), str(chosen_db))
-                db_message = ft.Text(
-                    f"Database copied to {chosen_folder}. (Restore the app to apply changes.)",
-                    size=TextSize.BODY,
-                    color=primary_color,
-                )
-                # Save the new db_folder to config.json
+                db_message_control.value = f"Database copied to {chosen_folder}. (Restore the app to apply changes.)"
+                db_message_control.color = primary_color
                 config = _load_config() or {}
                 config["db_folder"] = str(chosen_folder)
                 _save_config(config)
-                
-                # Update global _DB_PATH so it's used immediately
                 import db
                 db._DB_PATH = str(chosen_db)
-                
-                # Route correctly after choosing folder
                 from db import list_profiles
                 target = "/profiles" if list_profiles() else "/profile/create"
                 page.navigate(target)
             except Exception as ex:
-                db_message = ft.Text(
-                    f"Failed to copy database: {str(ex)}",
-                    size=TextSize.BODY,
-                    color="red",
-                )
+                db_message_control.value = f"Failed to copy database: {str(ex)}"
+                db_message_control.color = "red"
         page.update()
 
     async def use_default(e=None):
-        nonlocal db_message
-        # Reset to default path - remove db_folder from config
+        # Reset to default path
         config = _load_config() or {}
         config.pop("db_folder", None)
         _save_config(config)
-        db_message = ft.Text(
-            "Using default database location.",
-            size=TextSize.BODY,
-            color=primary_color,
-        )
+        db_message_control.value = "Using default database location."
+        db_message_control.color = primary_color
         page.update()
 
-    db_choose_btn = ft.Button(
-        "Choose folder",
-        on_click=choose_folder,
-        width=None,
-    )
-    db_use_default_btn = ft.OutlinedButton(
-        "Use default",
-        on_click=use_default,
-        width=None,
-    )
-
+    # Create the card as requested
     db_location_content = ft.Column(
         controls=[
-            ft.Text("Database location", size=TextSize.LABEL, weight=ft.FontWeight.W_600, color=primary_color),
-            ft.Divider(height=8, thickness=1),
+            ft.Text("Database location", size=TextSize.LABEL, weight=ft.FontWeight.W_600, color=text_color),
+            ft.Text(
+                str(current_db_dir),
+                size=12,
+                color=muted_color,
+                selectable=True,
+                no_wrap=False,
+            ),
             ft.Row(
                 controls=[
-                    ft.Text("Current folder:", size=TextSize.BODY, color=muted_color),
-                    ft.Text(str(current_db_dir), size=TextSize.BODY, color=text_color, overflow=ft.TextOverflow.ELLIPSIS, expand=True),
+                    ft.FilledButton("Choose folder", on_click=choose_folder),
+                    ft.OutlinedButton("Use default", on_click=use_default),
                 ],
-                spacing=8,
-                vertical_alignment=ft.CrossAxisAlignment.START,
-            ),
-            ft.Row(
-                controls=[db_choose_btn, db_use_default_btn],
+                wrap=True,
                 spacing=8,
             ),
-            db_message,
+            db_message_control,
         ],
-        spacing=12,
+        spacing=8,
     )
 
     db_location_tile = make_tile_container(p, db_location_content, on_click=lambda e: None)
+
 
     data_section = ft.Text("Data", size=TextSize.BODY, color=muted_color, weight=ft.FontWeight.W_500)
 

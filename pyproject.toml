@@ -1,6 +1,6 @@
 [project]
 name = "billbox"
-version = "0.1.4"
+version = "0.1.5"
 description = "BillBox - Bill management application"
 readme = "README.md"
 authors = [{name = "BillBox Dev", email = "dev@example.com"}]
