@@ -34,14 +34,7 @@ def build_content(page: ft.Page) -> ft.Column:
         page._fp = ft.FilePicker()
         page.services.append(page._fp)
     
-    # ---- PermissionHandler (Flet 1.x service pattern) ----
-    if not hasattr(page, "_ph"):
-        import flet_permission_handler as fph
-        page._ph = fph.PermissionHandler()
-        page.services.append(page._ph)
-
     picker = page._fp
-    ph = page._ph
 
     def show_snack(msg: str):
         """Show snackbar using page.show_dialog (Flet 1.x pattern)."""
@@ -366,101 +359,105 @@ def build_content(page: ft.Page) -> ft.Column:
     async def choose_folder(e=None):
         # Android: check for MANAGE_EXTERNAL_STORAGE permission
         if page.platform == ft.PagePlatform.ANDROID:
-            import flet_permission_handler as fph
-            
             try:
-                perm_status = await ph.get_status(fph.Permission.MANAGE_EXTERNAL_STORAGE)
-            except Exception:
-                perm_status = fph.PermissionStatus.GRANTED
-
-            if perm_status != fph.PermissionStatus.GRANTED:
-                # Show dialog asking for all-files access
-                _denied = False
-                _event = asyncio.Event()
-
-                def on_cancel(_):
-                    nonlocal _denied
-                    _denied = True
-                    page.pop_dialog()
-                    _event.set()
-
-                def on_allow(_):
-                    nonlocal _denied
-                    _denied = False
-                    page.pop_dialog()
-                    # Request the permission (opens Android All files access screen)
-                    async def _req():
-                        try:
-                            await ph.request(fph.Permission.MANAGE_EXTERNAL_STORAGE)
-                        except Exception:
-                            pass
-                        await asyncio.sleep(0.5)
-                        try:
-                            new_status = await ph.get_status(fph.Permission.MANAGE_EXTERNAL_STORAGE)
-                        except Exception:
-                            new_status = fph.PermissionStatus.GRANTED
-                        if new_status == fph.PermissionStatus.GRANTED:
-                            _event.set()
-                        else:
-                            db_message_control.value = (
-                                "BillBox needs All files access to keep its database in a "
-                                "folder you choose, for example a synced folder. Nothing is "
-                                "sent over the network. Using default location."
-                            )
-                            db_message_control.color = "red"
-                            page.update()
-                            _event.set()
-                    page.run_task(_req)
-
-                dlg = ft.AlertDialog(
-                    title=ft.Text("All files access required"),
-                    content=ft.Text(
-                        "BillBox needs All files access to keep its database in a "
-                        "folder you choose, for example a synced folder. Nothing is "
-                        "sent over the network."
-                    ),
-                    actions=[
-                        ft.TextButton("Cancel", on_click=on_cancel),
-                        ft.TextButton("Allow", on_click=on_allow),
-                    ],
-                    actions_alignment=ft.MainAxisAlignment.END,
-                )
-                page.show_dialog(dlg)
-                page.update()
-
-                await _event.wait()
-
-                if _denied:
-                    db_message_control.value = "Database folder access denied. Using default location."
-                    db_message_control.color = "red"
-                    page.update()
-                    return
-
-                # Check final permission state
+                import flet_permission_handler as fph
+            except ImportError:
+                fph = None
+            
+            if fph is not None:
+                ph = fph.PermissionHandler()
                 try:
-                    final_status = await ph.get_status(fph.Permission.MANAGE_EXTERNAL_STORAGE)
+                    perm_status = await ph.get_status(fph.Permission.MANAGE_EXTERNAL_STORAGE)
                 except Exception:
-                    final_status = fph.PermissionStatus.GRANTED
-                if final_status != fph.PermissionStatus.GRANTED:
-                    # If permanently denied, offer open settings button
-                    _settings_btn = ft.OutlinedButton(
-                        "Open app settings",
-                        on_click=lambda _: (
-                            ph.open_app_settings(),
-                            page.update(),
-                        ),
-                    )
-                    dlg_settings = ft.AlertDialog(
-                        title=ft.Text("Permission permanently denied"),
+                    perm_status = fph.PermissionStatus.GRANTED
+                if perm_status != fph.PermissionStatus.GRANTED:
+                    # Show dialog asking for all-files access
+                    _denied = False
+                    _event = asyncio.Event()
+
+                    def on_cancel(_):
+                        nonlocal _denied
+                        _denied = True
+                        page.pop_dialog()
+                        _event.set()
+
+                    def on_allow(_):
+                        nonlocal _denied
+                        _denied = False
+                        page.pop_dialog()
+                        # Request the permission (opens Android All files access screen)
+                        async def _req():
+                            try:
+                                await ph.request(fph.Permission.MANAGE_EXTERNAL_STORAGE)
+                            except Exception:
+                                pass
+                            await asyncio.sleep(0.5)
+                            try:
+                                new_status = await ph.get_status(fph.Permission.MANAGE_EXTERNAL_STORAGE)
+                            except Exception:
+                                new_status = fph.PermissionStatus.GRANTED
+                            if new_status == fph.PermissionStatus.GRANTED:
+                                _event.set()
+                            else:
+                                db_message_control.value = (
+                                    "BillBox needs All files access to keep its database in a "
+                                    "folder you choose, for example a synced folder. Nothing is "
+                                    "sent over the network. Using default location."
+                                )
+                                db_message_control.color = "red"
+                                page.update()
+                                _event.set()
+                        page.run_task(_req)
+
+                    dlg = ft.AlertDialog(
+                        title=ft.Text("All files access required"),
                         content=ft.Text(
-                            "Please tap 'Open app settings' to grant All files access so BillBox can store your database in your chosen folder."
+                            "BillBox needs All files access to keep its database in a "
+                            "folder you choose, for example a synced folder. Nothing is "
+                            "sent over the network."
                         ),
-                        actions=[_settings_btn],
+                        actions=[
+                            ft.TextButton("Cancel", on_click=on_cancel),
+                            ft.TextButton("Allow", on_click=on_allow),
+                        ],
                         actions_alignment=ft.MainAxisAlignment.END,
                     )
-                    page.show_dialog(dlg_settings)
+                    page.show_dialog(dlg)
                     page.update()
-                    return
+
+                    await _event.wait()
+
+                    if _denied:
+                        db_message_control.value = "Database folder access denied. Using default location."
+                        db_message_control.color = "red"
+                        page.update()
+                        return
+
+                    # Check final permission state
+                    try:
+                        final_status = await ph.get_status(fph.Permission.MANAGE_EXTERNAL_STORAGE)
+                    except Exception:
+                        final_status = fph.PermissionStatus.GRANTED
+                    if final_status != fph.PermissionStatus.GRANTED:
+                        # If permanently denied, offer open settings button
+                        _settings_btn = ft.OutlinedButton(
+                            "Open app settings",
+                            on_click=lambda _: (
+                                ph.open_app_settings(),
+                                page.update(),
+                            ),
+                        )
+                        dlg_settings = ft.AlertDialog(
+                            title=ft.Text("Permission permanently denied"),
+                            content=ft.Text(
+                                "Please tap 'Open app settings' to grant All files access so BillBox can store your database in your chosen folder."
+                            ),
+                            actions=[_settings_btn],
+                            actions_alignment=ft.MainAxisAlignment.END,
+                        )
+                        page.show_dialog(dlg_settings)
+                        page.update()
+                        return
 
         # Open directory picker
         result = await page.run_task(dir_picker.get_directory_path, dialog_title="Choose database folder")
