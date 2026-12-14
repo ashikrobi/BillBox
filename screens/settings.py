@@ -327,9 +327,149 @@ def build_content(page: ft.Page) -> ft.Column:
     )
 
     backup_tile = make_tile_container(p, backup_content, on_click=lambda e: page.run_task(backup_flow))
-    restore_tile = make_tile_container(p, restore_content, on_click=lambda e: page.run_task(restore_flow))
+    # ---- Database location card ----
+    from db import get_db_path, get_db_dir, _resolve_db_path, _save_config, _load_config, app_data_dir
+    import shutil
+    from pathlib import Path
+    import sys
+
+    current_db_dir = get_db_dir()
+    current_db_path = Path(get_db_path())
+    db_message = ""
+
+    # Check if current db is already in a custom folder (not the default AppData location)
+    default_dir = Path(app_data_dir())
+    if current_db_dir != default_dir and current_db_dir.exists():
+        db_message = ft.Text(
+            "Database is stored in a custom folder.",
+            size=TextSize.BODY,
+            color=primary_color,
+        )
+
+    # Directory picker for choosing a new folder
+    if not hasattr(page, "_dir_picker"):
+        page._dir_picker = ft.FilePicker()
+        page.services.append(page._dir_picker)
+    dir_picker = page._dir_picker
+
+    async def choose_folder(e):
+        nonlocal db_message
+        # Android: check for MANAGE_EXTERNAL_STORAGE permission before opening picker
+        if os.name == "nt" and sys.platform.lower().startswith("andro"):
+            # Check permission state - for Flet 1.1.4
+            try:
+                perm_state = await page.get_permission_state(
+                    ft.PermissionId.MANAGE_EXTERNAL_STORAGE
+                )
+            except Exception:
+                perm_state = ft.PermissionState.GRANTED
+            if perm_state != ft.PermissionState.GRANTED:
+                # Show explanation and request permission
+                try:
+                    perm_requested = await page.request_permission(
+                        ft.PermissionId.MANAGE_EXTERNAL_STORAGE
+                    )
+                except Exception:
+                    perm_requested = False
+                if not perm_requested:
+                    db_message = ft.Text(
+                        "Database folder access denied. Using default location.",
+                        size=TextSize.BODY,
+                        color="red",
+                    )
+                    page.update()
+                    return
+
+        # Open directory picker
+        result = await page.run_task(dir_picker.get_directory_path, dialog_title="Choose database folder")
+        if not result:
+            return  # User cancelled
+        chosen_folder = Path(result)
+        chosen_folder.mkdir(parents=True, exist_ok=True)
+
+        # Check if billbox.db already exists in the chosen folder
+        chosen_db = chosen_folder / "billbox.db"
+        if chosen_db.exists():
+            # Use existing db - never overwrite
+            db_message = ft.Text(
+                f"Using existing billbox.db in {chosen_folder}. (Restore the app to apply changes.)",
+                size=TextSize.BODY,
+                color=primary_color,
+            )
+            # Still save the db_folder to config.json so it's used going forward
+            config = _load_config() or {}
+            config["db_folder"] = str(chosen_folder)
+            _save_config(config)
+        else:
+            # Copy current db into the new folder
+            try:
+                shutil.copy2(str(current_db_path), str(chosen_db))
+                db_message = ft.Text(
+                    f"Database copied to {chosen_folder}. (Restore the app to apply changes.)",
+                    size=TextSize.BODY,
+                    color=primary_color,
+                )
+                # Save the new db_folder to config.json
+                config = _load_config() or {}
+                config["db_folder"] = str(chosen_folder)
+                _save_config(config)
+            except Exception as ex:
+                db_message = ft.Text(
+                    f"Failed to copy database: {str(ex)}",
+                    size=TextSize.BODY,
+                    color="red",
+                )
+        page.update()
+
+    async def use_default(e):
+        nonlocal db_message
+        # Reset to default path - remove db_folder from config
+        config = _load_config() or {}
+        config.pop("db_folder", None)
+        _save_config(config)
+        db_message = ft.Text(
+            "Using default database location.",
+            size=TextSize.BODY,
+            color=primary_color,
+        )
+        page.update()
+
+    db_choose_btn = ft.ElevatedButton(
+        "Choose folder",
+        on_click=lambda e: page.run_task(choose_folder),
+        width=None,
+    )
+    db_use_default_btn = ft.OutlinedButton(
+        "Use default",
+        on_click=lambda e: page.run_task(use_default),
+        width=None,
+    )
+
+    db_location_content = ft.Column(
+        controls=[
+            ft.Text("Database location", size=TextSize.LABEL, weight=ft.FontWeight.W_600, color=primary_color),
+            ft.Divider(height=8, thickness=1),
+            ft.Row(
+                controls=[
+                    ft.Text("Current folder:", size=TextSize.BODY, color=muted_color),
+                    ft.Text(str(current_db_dir), size=TextSize.BODY, color=text_color, overflow=ft.TextOverflow.ELLIPSIS, expand=True),
+                ],
+                spacing=8,
+                vertical_alignment=ft.CrossAxisAlignment.START,
+            ),
+            ft.Row(
+                controls=[db_choose_btn, db_use_default_btn],
+                spacing=8,
+            ),
+            db_message,
+        ],
+        spacing=12,
+    )
+
+    db_location_tile = make_tile_container(p, db_location_content, on_click=lambda e: None)
 
     data_section = ft.Text("Data", size=TextSize.BODY, color=muted_color, weight=ft.FontWeight.W_500)
+
 
     back_row = back_button(lambda _: page.navigate("/profiles"), page, full_width=True)
     # Column spacing already adds 12px; add 12 more for a 24px gap after the Restore card.

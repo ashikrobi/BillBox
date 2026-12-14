@@ -11,15 +11,39 @@ from pathlib import Path
 from contextlib import contextmanager
 
 
+import json
+
 def app_data_dir() -> Path:
     """Return the folder where the app data should live.
-    
+
     - When frozen (PyInstaller .exe): next to the .exe (sys.executable parent)
     - When running from source: the project folder (same as __file__ parent)
     """
     if getattr(sys, "frozen", False):
         return Path(sys.executable).parent
     return Path(__file__).resolve().parent.parent
+
+
+def _config_path() -> Path:
+    """Return the path to config.json in the default app data dir."""
+    return app_data_dir() / "config.json"
+
+
+def _load_config() -> dict | None:
+    """Load config.json if it exists, otherwise return None."""
+    p = _config_path()
+    if not p.exists():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return None
+
+
+def _save_config(config: dict) -> None:
+    """Save config dict to config.json."""
+    p = _config_path()
+    p.write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def resource_path(rel: str) -> Path:
@@ -36,12 +60,36 @@ _DB_PATH: str | None = None
 
 
 def _resolve_db_path() -> str:
-    """Resolve the database file path following platform conventions."""
+    """Resolve the database file path following the configured priority order.
+
+    Priority:
+      a) BILLBOX_DB_DIR environment variable
+      b) "db_folder" in config.json (stored in the default app data dir)
+      c) the current default path (per-platform convention)
+    """
     global _DB_PATH
     if _DB_PATH is not None:
         return _DB_PATH
 
-    # When frozen (PyInstaller .exe): use the folder next to the .exe
+    # a) First check BILLBOX_DB_DIR environment variable
+    env_dir = os.getenv("BILLBOX_DB_DIR")
+    if env_dir:
+        folder = Path(env_dir)
+        folder.mkdir(parents=True, exist_ok=True)
+        _DB_PATH = str(folder / "billbox.db")
+        return _DB_PATH
+
+    # b) Then check config.json for db_folder
+    config = _load_config()
+    if config and "db_folder" in config:
+        folder = Path(config["db_folder"])
+        folder.mkdir(parents=True, exist_ok=True)
+        # Verify the folder is writable before committing to it
+        if _is_writable(folder):
+            _DB_PATH = str(folder / "billbox.db")
+            return _DB_PATH
+
+    # c) Fall back to the current default path
     if getattr(sys, "frozen", False):
         folder = app_data_dir()
         if not _is_writable(folder):
@@ -56,7 +104,7 @@ def _resolve_db_path() -> str:
         if base:
             folder = Path(base)
         else:
-            # Windows: use %APPDATA%\BillBox
+            # Windows: use %APPDATA%\\BillBox
             if os.name == "nt":
                 appdata = os.getenv("APPDATA")
                 if appdata:
@@ -99,10 +147,14 @@ def get_db_dir() -> Path:
 
 
 def connect() -> sqlite3.Connection:
-    """Open a database connection with standard pragmas and row factory returning dicts."""
+    """Open a database connection with standard pragmas and row factory returning dicts.
+
+    Short-lived: caller must close the connection when done.
+    """
     path = _resolve_db_path()
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, timeout=10)
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode = DELETE")
     conn.row_factory = lambda cursor, row: {col[0]: row[i] for i, col in enumerate(cursor.description)}
     return conn
 

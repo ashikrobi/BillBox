@@ -33,6 +33,13 @@ Settings page uses custom AppBar (no logo overlap) with a title-only header; the
 - [x] (2026-12-12) Back button on Settings navigates to real home page (/profile/home) instead of placeholder (/)
 - [x] (2026-12-12) Settings -> Back lands on the real home page with the Pay Bill grid, in both light and dark themes
 
+- [x] (2026-12-14) Let user choose where billbox.db is stored for Syncthing folder:
+  - db.py: resolve db folder in order: BILLBOX_DB_DIR env var, config.json db_folder, default path
+  - SQLite PRAGMA: foreign_keys=ON, journal_mode=DELETE, timeout=10 on every connection
+  - Settings page: "Database location" card under Data with "Choose folder" and "Use default" buttons
+  - Android: MANAGE_EXTERNAL_STORAGE permission check + Flet permission handler integration
+  - Config persistence: db_folder saved to config.json with "Restart the app to apply" message
+
 ## Next Steps
 - None (all requested tasks complete)
 
