@@ -7,6 +7,7 @@ Registered route: /settings
 import asyncio
 import json
 from datetime import datetime
+import os
 from pathlib import Path
 from typing import Any
 
@@ -331,7 +332,8 @@ def build_content(page: ft.Page) -> ft.Column:
     )
 
     backup_tile = make_tile_container(p, backup_content, on_click=lambda e: page.run_task(backup_flow))
-    # ---- Database location card ----
+    restore_tile = make_tile_container(p, restore_content, on_click=lambda e: page.run_task(restore_flow))
+    # ---- Database location card ---
     from db import get_db_path, get_db_dir, _resolve_db_path, _save_config, _load_config, app_data_dir
     import shutil
     from pathlib import Path
