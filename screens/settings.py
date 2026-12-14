@@ -516,6 +516,7 @@ def build_content(page: ft.Page) -> ft.Column:
             data_section,
             backup_tile,
             restore_tile,
+            db_location_tile,
             back_row,
         ],
         spacing=12,

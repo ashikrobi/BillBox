@@ -25,6 +25,9 @@ Settings page uses custom AppBar (no logo overlap) with a title-only header; the
 - [x] components: add full_width option to back_button reusing the same pill style/colors (this session)
 - [x] settings: restore _export_for_backup definition before its call, fixing pre-existing NameError on Back up data (this session)
 - [x] settings: remove Theme setting + Appearance section + theme chooser; Settings now Data section (Back up data, Restore from backup) + Back only; app follows system light/dark (commit d54514e)
+- [x] Task A: Replace ft.ElevatedButton with ft.Button in screens/settings.py for Flet 1.x compatibility (this session)
+- [x] Task B: Add cloud-upload icon button to Create Profile app bar, with correct back navigation (this session)
+- [x] Task B: Restore missing restore_tile in settings.py layout (this session)
 
 ## In Progress
 - None
@@ -40,8 +43,12 @@ Settings page uses custom AppBar (no logo overlap) with a title-only header; the
   - Android: MANAGE_EXTERNAL_STORAGE permission check + Flet permission handler integration
   - Config persistence: db_folder saved to config.json with "Restart the app to apply" message
 
-## Next Steps
-- None (all requested tasks complete)
+- [x] (2026-12-14) Task A: Replace ft.ElevatedButton → ft.Button in settings.py (crash fix)
+- [x] (2026-12-14) Task B: Add Settings cloud icon to Create Profile and profile list app bars
+- [x] (2026-12-14) Task B: Restore missing restore_tile tile in settings.py build_content
+- [x] (2026-12-14) Task B: Wire restore_tile to restore_flow handler
+- [x] (2026-12-14) Task B: After restore/new folder, route correctly (/profiles or /profile/create)
+- [x] (2026-12-14) Task B: Settings back button returns to Create Profile if no profiles, otherwise profile list
 
 ## Decisions
 - (2026-12-12) Settings page uses `components.app_bar()` and returns `ft.View` following the same pattern as profile_list.py, home.py, profile_home.py, paid_bills.py
@@ -50,8 +57,10 @@ Settings page uses custom AppBar (no logo overlap) with a title-only header; the
 - (2026-12-12) Back button full width uses an optional full_width flag on components.back_button (pill expand=True inside a bare Row) instead of duplicating the pill style
 - (2026-12-12) 24px gap is Column spacing 12 + margin top 12; a height=24 spacer plus spacing would total 48px
 - (2026-12-12) Moved _export_for_backup above the backup try block; in b52d31d its def line was commented out and the body sat inside the except block, causing NameError
+- (2026-12-14) Flet 1.x renamed ft.ElevatedButton to ft.Button; replaced all occurrences project-wide
+- (2026-12-14) Added settings_from page state to track referrer for correct Back navigation
+- (2026-12-14) After restore or new database folder, app routes to /profiles if profiles exist, else /profile/create
 
 ## Known Issues / Risks
-- No remaining Dropdown.border_color usage found (only TextField.border_color in shared_bill.py which is not deprecated)
-- Settings page theme switcher dialog requires page.reload or view rebuild to apply theme changes visually; implemented via page.views.clear() + page.views.append(build_view) + page.update()
-- Pre-existing (not touched): theme dialog Apply reads page.theme_mode instead of the RadioGroup selection, so choosing Dark/Light and pressing Apply may not switch the theme
+- Pre-existing (not touched): theme dialog Apply reads page.theme_mode instead of the RadioGroup selection, so choosing Dark/Light and pressing Apply may not switch the theme visually without reload
+- No remaining Dropdown.border_color usage found (only TextField.border_color in shared_bell.py which is not deprecated)
